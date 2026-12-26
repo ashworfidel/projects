@@ -1,0 +1,540 @@
+/* The virtual manicure bench */
+#designer {
+  background: linear-gradient(125deg, #f3e5df, #f6ebe6);
+}
+.design-heading .eyebrow {
+  margin-bottom: 12px;
+}
+.design-desk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #e9d7d0;
+  border-radius: 24px;
+  background: var(--white);
+}
+.design-canvas {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: radial-gradient(ellipse farthest-side at 36% 38%, #fff9f3, #f3e0d5 77%, #e8cabc 150%);
+}
+#hand-preview {
+  width: 100%;
+  align-self: stretch;
+  position: relative;
+  overflow: hidden;
+}
+.hand-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  overflow: hidden;
+}
+#hand-preview .hand-visual {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(112%, 720px);
+  max-height: 100%;
+  transform: translateX(-50%);
+  aspect-ratio: 1;
+}
+.hand-visual img.hand-skin,
+.hand-visual > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+}
+.hand-visual img.hand-skin {
+  transition: filter 0.22s;
+}
+.hand-visual > svg {
+  overflow: visible;
+  filter: drop-shadow(1px 2px 1.3px #4f171736);
+}
+#hand-preview .hand-visual {
+  filter: drop-shadow(6px 14px 14px #7c45392c);
+}
+.preview-caption {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  right: 18px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wine);
+  pointer-events: none;
+}
+.preview-caption span {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+.preview-caption button {
+  pointer-events: auto;
+  background: #fffaf6d6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 30px;
+}
+.skin-strip {
+  position: absolute;
+  bottom: 23px;
+  background: #fffcf5ed;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 28px #3f15151a;
+  color: var(--deep);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding: 7px 12px 7px 22px;
+  border-radius: 80px;
+}
+.skin-strip div {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.skin-strip button,
+.swatches button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 100%;
+  padding: 4px;
+}
+.skin-strip button:before,
+.swatches button:before {
+  content: '';
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  background: var(--tone, var(--swatch));
+  border-radius: 100%;
+  box-shadow: inset 0 0 0 1px #4e202215;
+}
+.skin-strip button[aria-pressed='true'],
+.swatches button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.7px var(--wine);
+}
+.design-options {
+  padding: clamp(25px, 3.5vw, 60px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.design-options .field {
+  font-size: 14px;
+}
+.design-options .field select {
+  width: 100%;
+  background-color: var(--paper);
+  font-size: 15px;
+  padding: 13px 14px;
+}
+.design-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 22px 0 16px;
+  gap: 2px;
+  padding: 4px;
+  background: #f7eee9;
+  border-radius: 13px;
+}
+.design-tabs button {
+  font-size: 13px;
+  min-height: 42px;
+  padding: 6px 4px;
+  line-height: 1.25;
+  border-radius: 10px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.design-tabs button[aria-pressed='true'] {
+  background: var(--wine);
+  color: white;
+}
+#design-picks {
+  min-height: 132px;
+}
+.picker-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.picker-title strong {
+  font-weight: 600;
+  color: var(--wine);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+.swatches button {
+  width: 100%;
+  height: auto;
+  max-width: 47px;
+  aspect-ratio: 1;
+}
+.polish-options {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.polish-options button {
+  flex: 1 1 58px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 8px 6px;
+  overflow-wrap: anywhere;
+}
+.polish-options svg {
+  width: 24px;
+  height: 42px;
+  margin-bottom: 3px;
+}
+.polish-options small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.polish-options button[aria-pressed='true'] {
+  background: var(--blush);
+  color: var(--wine);
+  border-color: var(--wine);
+}
+#estimate {
+  margin: 16px 0;
+  padding-top: 17px;
+  border-top: 1px solid var(--rule);
+  color: var(--wine);
+  font-size: 15px;
+}
+#estimate p,
+#estimate small {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+#estimate strong {
+  font-size: clamp(17px, 1.4vw, 23px);
+  letter-spacing: -0.035em;
+}
+.design-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.design-buttons .btn {
+  font-size: 14px;
+  gap: 8px;
+  padding: 12px;
+  flex: 1 1 145px;
+}
+.design-tools {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  margin-block: 13px;
+}
+.design-tools button {
+  border-color: transparent;
+  background: var(--blush);
+}
+.design-options > .hint {
+  text-align: center;
+  font-size: 12px;
+}
+.mini-hand {
+  width: 86px;
+  flex: none;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 45% 32%, #f9eae0, #e9ccc0);
+}
+.share-set .mini-hand {
+  width: 100%;
+  max-width: 290px;
+  margin: 18px auto;
+}
+.idea-look {
+  margin-top: 13px;
+}
+.mobile-account {
+  margin-top: 18px;
+}
+.nav-actions {
+  gap: 8px;
+}
+.account-button {
+  position: relative;
+  display: inline-flex;
+}
+.account-button.member {
+  background: var(--blush);
+  font-size: 15px;
+  font-weight: 600;
+}
+.account-button.has-reply:after {
+  position: absolute;
+  content: '';
+  right: 0;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wine);
+  outline: 2px solid var(--white);
+}
+.nav-links {
+  gap: clamp(16px, 2.1vw, 40px);
+}
+.nav-links a:after {
+  display: none;
+}
+.nav-links a[aria-current] {
+  font-weight: 650;
+}
+.nav-links a:hover {
+  color: var(--wine);
+}
+#topbar .brand {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nav-wrap:has(.wordmark.long) .nav-links {
+  display: none;
+}
+.nav-wrap:has(.wordmark.long) .menu-button {
+  display: inline-flex;
+}
+.nav-wrap:has(.wordmark.long) .brand {
+  max-width: 55%;
+}
+.nav-actions {
+  flex: none;
+}
+@media (max-width: 1080px) {
+  .nav-links {
+    display: none;
+  }
+  .menu-button {
+    display: inline-flex;
+  }
+  .design-options {
+    padding: 24px;
+  }
+  .design-tabs button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  .design-canvas {
+    align-items: center;
+  }
+  .design-desk {
+    grid-template-columns: 46fr 54fr;
+  }
+  #hand-preview .hand-visual {
+    width: 134%;
+    bottom: 0;
+  }
+  .design-options .field {
+    max-width: 100%;
+  }
+}
+@media (max-width: 800px) {
+  .design-desk {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    margin: auto;
+  }
+  #hand-preview {
+    height: clamp(300px, 46dvh, 460px);
+  }
+  #hand-preview .hand-visual {
+    width: 100%;
+    height: 100%;
+  }
+  .preview-caption {
+    top: 12px;
+    left: 15px;
+    right: 12px;
+  }
+  .skin-strip {
+    bottom: 12px;
+    padding: 4px 9px 4px 15px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .skin-strip button {
+    width: 37px;
+    height: 37px;
+  }
+  .design-heading {
+    max-width: 560px;
+    margin-inline: auto;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .design-options {
+    padding: 21px;
+  }
+  .design-tabs {
+    margin: 15px 0 12px;
+  }
+  #design-picks {
+    min-height: 112px;
+  }
+  .swatches {
+    gap: 2px;
+  }
+  .design-canvas {
+    min-height: 0;
+  }
+  .design-options .field select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 550px) {
+  .nav-wrap {
+    gap: 5px;
+  }
+  .nav-actions {
+    gap: 0;
+  }
+  .nav-actions .search-button {
+    display: none;
+  }
+  .nav-actions .account-button {
+    margin-right: 3px;
+    width: 41px;
+  }
+  .nav-actions .menu-button {
+    margin-left: 0;
+  }
+  .nav-book {
+    padding-inline: 14px;
+  }
+  .nav-wrap .brand {
+    max-width: calc(100% - 177px);
+  }
+  .nav-wrap:has(.wordmark.long) .brand {
+    max-width: calc(100% - 172px);
+  }
+  .nav-wrap:has(.wordmark.long) .nav-book {
+    padding-inline: 12px;
+  }
+  .nav-wrap:has(.wordmark.long) .wordmark {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+    line-height: 1.07;
+  }
+  .design-heading h2 {
+    font-size: 36px;
+  }
+  .design-heading .underlink {
+    font-size: 12px;
+  }
+  .design-options {
+    padding: 16px;
+  }
+  .design-options .field {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .design-options .field select {
+    padding: 11px;
+  }
+  .design-tabs {
+    padding: 3px;
+  }
+  .design-tabs button {
+    font-size: 12px;
+    padding: 4px 1px;
+  }
+  .design-buttons .btn {
+    padding: 11px 7px;
+    font-size: 13px;
+    flex-basis: 126px;
+  }
+  .swatches {
+    gap: 2px;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .swatches button {
+    max-width: 42px;
+    margin: auto;
+  }
+  .polish-options button {
+    font-size: 12px;
+    flex-basis: 68px;
+  }
+  #design-picks {
+    min-height: 145px;
+  }
+  .polish-options {
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .design-options {
+    padding-inline: 11px;
+  }
+  .nav-wrap .brand {
+    font-size: 27px;
+  }
+  .nav-wrap .brand .mark {
+    width: 24px;
+  }
+  .nav-actions .nav-book {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .nav-wrap .brand {
+    max-width: calc(100% - 158px);
+  }
+  .skin-strip {
+    gap: 4px;
+  }
+  .skin-strip button {
+    width: 34px;
+    height: 34px;
+  }
+  .design-tabs button {
+    font-size: 11px;
+  }
+}

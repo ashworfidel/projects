@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "installCommand": "npm ci --ignore-scripts --no-fund --no-audit",
+  "functions": {
+    "api/studio.js": {
+      "includeFiles": "{client,shared,public}/**/*",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/studio?_studio=/" },
+    { "source": "/index.html", "destination": "/api/studio?_studio=/" },
+    { "source": "/steward", "destination": "/api/studio?_studio=/steward" },
+    { "source": "/admin", "destination": "/api/studio?_studio=/admin" },
+    { "source": "/look/:id", "destination": "/api/studio?_studio=/look/:id" },
+    { "source": "/media/:id", "destination": "/api/studio?_studio=/media/:id" },
+    { "source": "/api/:action*", "destination": "/api/studio?_studio=/api/:action*" }
+  ]
+}
