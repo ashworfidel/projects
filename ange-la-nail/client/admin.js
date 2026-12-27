@@ -10,7 +10,7 @@ const ownerSections = [
   ['reviews', 'star', 'Reviews'],
   ['settings', 'settings', 'Settings'],
   ['guide', 'help', 'Studio guide'],
-  ['web', 'globe', 'Website enquiries'],
+  ['web', 'globe', 'Steward’s inbox'],
 ];
 let ownerTab = 'appointments',
   visitFilter = 'Upcoming',
@@ -18,7 +18,7 @@ let ownerTab = 'appointments',
   overrideDay = '';
 const mobileLabels = {
   guide: 'Guide',
-  web: 'Websites',
+  web: 'Steward',
   requests: 'Requests',
   designer: 'Designer',
   insights: 'Insights',
@@ -37,14 +37,18 @@ function requestedOwnerTab() {
 }
 function renderLogin(message = '') {
   if (activeView !== 'owner') return;
+  webSearch = '';
+  webFilter = 'all';
   const s = site.studio;
-  document.title = 'Studio login · ' + s.name;
+  const inbox = requestedOwnerTab() === 'web';
+  document.title = (inbox ? 'Steward’s inbox' : 'Studio login') + ' · ' + s.name;
   $('#owner').innerHTML = `<main class="login-page">
     <div class="login-art">${pic('bordeaux', '', 80)}</div>
     <div class="login-content">
       <a href="${ownerHome()}" class="brand">${brand(s.name)}</a>
       <form id="signin" class="stack">
-        <div><p class="eyebrow">Studio dashboard</p><h1>Welcome <em>back.</em></h1></div>
+        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>inbox.</em>' : 'Welcome <em>back.</em>'}</h1></div>
+        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to read and reply to website enquiries.</p>' : ''}
         ${message ? `<p class="warning">${esc(message)}</p>` : ''}
         ${
           portable
@@ -58,7 +62,7 @@ function renderLogin(message = '') {
           portable
             ? ''
             : `<details class="sign-in-help"><summary>Need help signing in? ${icon('chevronDown', 16)}</summary>
-           ${['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '<p>On this Mac, open Start Studio.command to find your first password. After you change it, use the one you chose.</p>' : ''}
+           ${['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '<p>On this Mac, open Start Studio.command to find your first password. After you change it, use the one you chose.</p>' : '<p>Use the owner password from your private website setup instructions. If you changed it, use the password you chose.</p>'}
            <p>Open your authenticator app to find a six-digit code. If you lose your phone, enter your password, choose Use a backup code and select Link a new phone.</p></details>`
         }
         <a class="back-site" href="${ownerHome()}">${icon('left', 16)} Back to the website</a>
@@ -142,6 +146,13 @@ function renderOwner() {
         </div>
       </header>
       ${portable ? '<p class="warning">Preview mode · Changes stay in this browser. Use sample client details only.</p>' : ''}
+      ${
+        ownerTab === 'appointments' && newProjects
+          ? `<button class="quick-task st-alert" type="button" data-act="admin-tab" data-value="web" data-new-projects>
+             ${icon('globe', 20)}<span>${newProjects} new website ${newProjects === 1 ? 'enquiry' : 'enquiries'} for Steward</span>
+             ${icon('next', 17)}</button>`
+          : ''
+      }
       <div id="owner-view"></div>
     </main>
   </div>`;
@@ -342,6 +353,10 @@ Object.assign(actionMap, {
   'admin-tab': (el) => {
     preserveToast();
     ownerTab = el.dataset.value;
+    if (ownerTab === 'web') {
+      webSearch = '';
+      webFilter = el.hasAttribute('data-new-projects') ? 'new' : 'all';
+    }
     renderOwner();
     window.scrollTo({ top: 0, behavior: 'instant' });
   },

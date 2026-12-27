@@ -12,7 +12,7 @@ import {
   validateAmount,
   discounted,
 } from '../shared/designs.mjs';
-import { newId, freshToken } from './identity.mjs';
+import { newId, freshToken, fingerprint } from './identity.mjs';
 import { customerProfile, findCustomer } from './auth.mjs';
 
 const visibleLook = (cfg, id) =>
@@ -110,7 +110,7 @@ export async function customerHome(store, token, now) {
     profile: { name: user.name, email: user.email, phone: user.phone, county: user.county },
     saved: user.saved.filter((id) => visibleLook(config, id)),
     designs: user.designs,
-    remaining: user.factor.backup.length,
+    hasRecovery: !!(user.recovery ?? user.factor?.backup)?.length,
     visits: visits
       .map((v) => ({
         ...confirmationFields(v),
@@ -153,10 +153,32 @@ export async function updateCustomer(tx, user, body, cfg, now) {
   } else check(false, 'Choose what to change.');
   await tx.put('accounts', user.id, user);
 }
+const validKey = (key) => typeof key === 'string' && /^[a-f0-9]{32}$/.test(key);
+// One unguessable link per thread. The secret is never saved with the request.
+function guestSubject(key) {
+  check(validKey(key), 'Check your private request link.', 404);
+  return { id: 'guest:' + fingerprint('request:' + key), guest: true };
+}
+export async function guestThread(tx, body, action, now) {
+  const guest = guestSubject(body.key);
+  if (action === 'request') {
+    guest.name = clean(body.name, 90, 'Your name', true);
+    guest.phone = validPhone(body.phone, true);
+    await createRequest(tx, guest, body, await tx.cfg(), now);
+  } else if (action === 'reply') {
+    await replyToRequest(tx, body, await tx.cfg(), guest, now);
+  }
+  const [entry] = await tx.records('requests', guest.id);
+  check(entry?.guest, 'Check your private request link.', 404);
+  // Guest photos are visible to the studio only after submission.
+  const { customerId, key, photo, ...visible } = entry;
+  return { ...visible, hasPhoto: !!photo };
+}
 export async function createRequest(tx, user, body, cfg, now) {
-  check(typeof body.key === 'string' && /^[a-f0-9]{32}$/.test(body.key), 'Try sending the request again.');
+  check(validKey(body.key), 'Try sending the request again.');
+  const key = user.guest ? user.id : body.key;
   const previous = await tx.records('requests', user.id);
-  const duplicate = previous.find((r) => r.key === body.key);
+  const duplicate = previous.find((r) => r.key === key);
   if (duplicate) return duplicate.id;
   check(
     previous.filter((r) => ['new', 'quoted', 'question'].includes(r.status)).length < 12,
@@ -173,7 +195,8 @@ export async function createRequest(tx, user, body, cfg, now) {
   const county = validCounty(body.county ?? user.county);
   const record = {
     id: newId(),
-    key: body.key,
+    key,
+    ...(user.guest ? { guest: true } : {}),
     customerId: user.id,
     name: user.name,
     email: user.email,
@@ -250,11 +273,15 @@ export async function replyToRequest(tx, body, cfg, user, now) {
 // The appointment, quote acceptance and loyalty reservation share the same database lock.
 export async function bookVisit(tx, body, customerToken, now) {
   const cfg = await tx.cfg();
-  const user = await findCustomer(tx, customerToken, now, !!(body.member || body.redeem || body.requestId));
-  const linked = body.member || body.redeem || body.requestId ? user : null;
+  const guest = body.guestRequestKey ? guestSubject(body.guestRequestKey) : null;
+  check(!guest || (body.requestId && !body.member && !body.redeem), 'Open the private guest quote to book.');
+  const linked =
+    !guest && (body.member || body.redeem || body.requestId)
+      ? await findCustomer(tx, customerToken, now, true)
+      : null;
   let r = null;
   if (body.requestId) {
-    r = await currentRequest(tx, body.requestId, body.requestVersion, linked);
+    r = await currentRequest(tx, body.requestId, body.requestVersion, guest || linked);
     check(
       r.status === 'quoted' && r.quote.serviceId === body.serviceId,
       'Please open the latest quote.',

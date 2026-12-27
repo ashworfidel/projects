@@ -11,6 +11,7 @@ import {
   customerHome,
   updateCustomer,
   createRequest,
+  guestThread,
   replyToRequest,
   confirmationFields,
   bookVisit,
@@ -24,8 +25,10 @@ import { check, calendarBounds, getAvailability, plusDays, validDay } from '../s
 import { editConfiguration, changeVisit, createReview, publicData } from '../shared/actions.mjs';
 import { newId, freshToken, validPassword } from './identity.mjs';
 import {
-  beginAuth,
-  finishAuth,
+  beginOwnerAuth,
+  finishOwnerAuth,
+  signInCustomer,
+  issueRecoveryKey,
   findCustomer,
   clientLife,
   changeCustomerPassword,
@@ -314,7 +317,9 @@ export function createHandler(
       await limit(ip, 'actions', 150);
       const body = await readBody(
         req,
-        ['/api/admin/upload', '/api/book', '/api/account/request'].includes(path) ? 3500000 : 64000,
+        ['/api/admin/upload', '/api/book', '/api/account/request', '/api/guest/request'].includes(path)
+          ? 3500000
+          : 64000,
       );
       if (path === '/api/website-enquiry') {
         await limit(ip, 'web-enquiry', 5);
@@ -331,18 +336,33 @@ export function createHandler(
         await store.write((tx) => recordEvent(tx, body, req.headers, trustedGeo, clock(), mfaKey));
         return json(res, { ok: true });
       }
-      if (['/api/login', '/api/account/register', '/api/account/login'].includes(path)) {
-        await limit(ip, path === '/api/login' ? 'owner-login' : 'client-login', 10);
-        const result = await store.write((tx) => beginAuth(tx, path, body, mfaKey, clock()));
-        return json(res, result);
+      if (['/api/guest/request', '/api/guest/reply', '/api/guest/thread'].includes(path)) {
+        const action = path.split('/').at(-1);
+        if (action === 'thread') {
+          await limit(ip, 'guest-threads', 60);
+          return json(res, await guestThread(store, body, action, clock()));
+        }
+        await limit(ip, 'ideas', 12);
+        return json(res, await store.write((tx) => guestThread(tx, body, action, clock())));
+      }
+      if (path === '/api/account/register' || path === '/api/account/login') {
+        await limit(ip, 'client-login', 10);
+        const token = await store.write((tx) =>
+          signInCustomer(tx, body, path === '/api/account/register', clock(), customerToken),
+        );
+        clientCookie(token);
+        return json(res, { signedIn: true, role: 'customer' });
+      }
+      if (path === '/api/login') {
+        await limit(ip, 'owner-login', 10);
+        return json(res, await store.write((tx) => beginOwnerAuth(tx, body, mfaKey, clock())));
       }
       if (path === '/api/auth/verify') {
         await limit(ip, 'verification', 18);
-        const result = await store.write((tx) => finishAuth(tx, body, mfaKey, clock(), customerToken));
+        const result = await store.write((tx) => finishOwnerAuth(tx, body, mfaKey, clock()));
         check(!result.error, result.error, 401);
         if (result.again) return json(res, result.again);
-        if (result.role === 'owner') await issueSession(res, result.version);
-        else clientCookie(result.token);
+        await issueSession(res, result.version);
         return json(res, {
           signedIn: true,
           role: result.role,
@@ -356,9 +376,13 @@ export function createHandler(
         clientCookie(null);
         return json(res, { signedIn: false });
       }
+      if (path === '/api/account/recovery') {
+        await limit(ip, 'pw-change', 6);
+        return json(res, await store.write((tx) => issueRecoveryKey(tx, customerToken, body, clock())));
+      }
       if (path === '/api/account/reset') {
         await limit(ip, 'pw-reset', 5);
-        await store.write((tx) => resetCustomerPassword(tx, body, mfaKey, clock()));
+        await store.write((tx) => resetCustomerPassword(tx, body));
         clientCookie(null);
         return json(res, { ok: true });
       }
@@ -439,7 +463,12 @@ export function createHandler(
           const result = duplicate
             ? publicConfirmation(duplicate)
             : await bookVisit(tx, body, customerToken, clock());
-          if (body.rememberGuest === true && !body.member && !body.requestId && !body.redeem) {
+          if (
+            body.rememberGuest === true &&
+            !body.member &&
+            (!body.requestId || body.guestRequestKey) &&
+            !body.redeem
+          ) {
             const visit = duplicate || (await tx.byId(result.id));
             rememberToken = await rememberGuestVisit(tx, guestToken, visit, clock());
           }

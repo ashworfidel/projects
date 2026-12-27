@@ -85,6 +85,7 @@ function privacyScreen() {
     `${closeButton()}<h2 id="modal-title">Your <em>privacy</em></h2>
   <p>${portable ? 'This preview keeps sample appointments in this browser. Use fictional details only.' : 'Your booking details, notes, contact information and any address help the studio arrange your visit. Inspiration photos are private. Contact the studio for help correcting or removing your information.'}</p>
   <p>Hearts stay on your device until you choose to import them. When signed in, favourites, requests and new bookings are saved to your account. Your email is your sign-in name. It does not grant access to guest bookings.</p>
+  ${portable ? '' : '<p>Guests can request a quote without creating an account. Anyone with your private request link can read the conversation, reply or book the quote. Keep the link private. Only the studio can retrieve your attached photo after you send it as a guest.</p>'}
   ${portable ? '' : '<p>If you choose to remember a guest visit, this browser can find it for reviews for up to 120 days. Choose Leave a review → Forget visits on this device to remove access. Keep your private link somewhere safe.</p>'}
   <p>Only a review you choose to submit for publication can appear with your display name, service and rating. Social buttons open the relevant app. Messages are never sent automatically.</p>
   ${

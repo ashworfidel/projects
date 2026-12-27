@@ -129,7 +129,7 @@ function showInbox() {
     .filter(filter[inboxFilter])
     .sort((a, b) => Number(b.status === 'new') - Number(a.status === 'new') || b.updated - a.updated);
   $('#owner-view').innerHTML =
-    `<p class="owner-sub">Open a client’s idea to ask a question or send a price. Replies appear in their account. A quote becomes an appointment when they choose a time and confirm.</p>
+    `<p class="owner-sub">Send a price or ask a question. Guests see replies through their private link. Other clients see them in My account. A quote becomes an appointment when the client confirms a time.</p>
    <div class="filters inbox-filters">${Object.entries(filter)
      .map(
        ([key, fn]) =>

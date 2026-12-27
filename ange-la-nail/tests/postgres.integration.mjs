@@ -267,14 +267,15 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
         password: token(),
         county: 'MO',
       };
-      const start = await a.call('/api/account/register', person);
-      assert.equal(start.status, 200);
-      const code = new TOTP({ secret: start.data.setup.secret }).generate({ timestamp: now });
-      const auths = await Promise.all(
-        [a, b].map((app) => app.call('/api/auth/verify', { challenge: start.data.challenge, code })),
-      );
-      assert.deepEqual(auths.map((r) => r.status).sort(), [200, 401]);
-      const clientSession = auths.find((r) => r.status === 200).cookie;
+      const registrations = await Promise.all([a, b].map((app) => app.call('/api/account/register', person)));
+      assert.deepEqual(registrations.map((r) => r.status).sort(), [200, 409]);
+      const registered = registrations.find((r) => r.status === 200);
+      assert.deepEqual(registered.data, { signedIn: true, role: 'customer' });
+      assert.match(registered.headers['set-cookie'][0], /; Secure/);
+      assert.ok((await b.call('/api/account/home', undefined, registered.cookie)).data.signedIn);
+      const login = await b.call('/api/account/login', { email: person.email, password: person.password });
+      assert.deepEqual(login.data, { signedIn: true, role: 'customer' });
+      const clientSession = login.cookie;
       assert.ok((await a.call('/api/account/home', undefined, clientSession)).data.signedIn);
       assert.equal((await b.call('/api/admin/dashboard', undefined, clientSession)).status, 401);
       const idea = await b.call(

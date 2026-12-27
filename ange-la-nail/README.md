@@ -2,11 +2,11 @@
 
 One person can run the website, designer, prices, requests, calendar, rewards, reviews and reports from the owner dashboard. Start with **Studio guide**. Each step opens the corresponding screen. **Ange La** is the starter name. You can replace it in Settings.
 
-## Taking the site online
+## Live website
 
-The two Supabase projects and the Vercel production settings are ready for this installation. The studio lives in the `ange-la-nail/` folder of `ashworfidel/projects`. Run the commands below from that folder. When you are ready to publish, set **Root Directory** to `ange-la-nail` in the existing Vercel project and connect the repository. See the [hosting checklist](HOSTING.md).
+The [salon](https://ange-la-nail.vercel.app/), [owner dashboard](https://ange-la-nail.vercel.app/admin), [Steward’s form](https://ange-la-nail.vercel.app/steward) and [Steward’s inbox](https://ange-la-nail.vercel.app/admin?tab=web) run from the `ange-la-nail/` folder of `ashworfidel/projects`. Run studio commands inside that folder. See the [hosting checklist](HOSTING.md).
 
-The Mac and online databases are separate. After launch, enter the phone numbers and Facebook links on the **online** dashboard as well. To find a website enquiry, sign in to `/admin?tab=web`, then open **Project inbox**. The salon owner can view and answer these requests. Steward can also see the online briefs in the **steward** Supabase project under **Table Editor → steward → enquiries**.
+Online and Mac data are separate. Enter your public contacts on the **online dashboard**. Salon details belong in [Settings](https://ange-la-nail.vercel.app/admin?tab=settings). Steward’s number and Facebook page belong in **Steward’s inbox → Contact icons**. Each icon appears only after you save the corresponding detail. A configured phone number is public through its link.
 
 ## Quick links on this Mac
 
@@ -14,7 +14,7 @@ After you open **Start Studio.command**, use these links.
 
 - [Salon footer](http://127.0.0.1:4173/#footer) · **Studio by appointment** and **Home visits available** open the calendar flow with the visit type selected. Each option follows the availability settings.
 - [Salon contacts](http://127.0.0.1:4173/admin?tab=settings) · In **Contact & social links**, enter a WhatsApp number and paste a full Facebook page link. You can also add Instagram and email. Try the preview, then choose **Save settings**.
-- [Steward’s inbox and contacts](http://127.0.0.1:4173/admin?tab=web) · Enter Steward’s own WhatsApp number and Facebook page and choose **Save contact**. New requests appear in the **Project inbox** on this same screen.
+- [Steward’s inbox and contacts](http://127.0.0.1:4173/admin?tab=web) · Enter Steward’s own WhatsApp number and Facebook page and choose **Save contact**. New requests appear under **Website enquiries** at the top of this screen.
 - [Steward’s form](http://127.0.0.1:4173/steward#steward-brief) · No account is needed to send an enquiry.
 
 A blank contact field hides its icon. For a Liberian number you can enter the local number starting with 0 or include +231. Links to WhatsApp open a chat. The person using it chooses when to send the message.
@@ -28,29 +28,32 @@ A blank contact field hides its icon. For a Liberian number you can enter the lo
 
 Use [Node.js](https://nodejs.org/) 24 for the project. The local launcher also accepts newer Node versions. The local experience uses built-in SQLite and includes the authenticator and QR libraries. It needs no package installation. The hosted server uses a separately installed PostgreSQL driver. The local links above work on this computer while the server is running. If the links stop responding, run **Start Studio.command** again. For a shared calendar on multiple phones, see [Public hosting](#public-hosting).
 
-**Quick demonstration** · Open [index.html](index.html) directly to try a separate copy in one browser. The preview dashboard opens without a password and uses browser storage. Use fictional details only. Changes and bookings stay separate from the studio database. Use the full server for accounts, two-step sign-in, private photos, quotes, rewards and insights. Uploading just this HTML file to a host will leave each visitor with a separate demo.
+**Quick demonstration** · Open [index.html](index.html) directly to try a separate copy in one browser. The preview dashboard opens without a password and uses browser storage. Use fictional details only. Changes and bookings stay separate from the studio database. Use the full server for accounts, owner verification, private photos, quotes, rewards and insights. Uploading just this HTML file to a host will leave each visitor with a separate demo.
 
 ## Steward’s website enquiries
 
 Select **Talk to Steward** in the salon footer or open [Steward’s page](http://127.0.0.1:4173/steward). The page uses the banner “Show your idea to the world.” Visitors can explore the salon example and request a booking website, business website, shop, portfolio or other project.
 
-1. In the [owner dashboard](http://127.0.0.1:4173/admin), choose **Website enquiries** (**Websites** on a phone). Enter **Steward’s WhatsApp number** and **Steward’s Facebook page** as needed. Choose **Save contact**. Choose **View page** to verify it. This changes only Steward’s page. Enter the salon number separately under **Settings**.
+1. In the [owner dashboard](http://127.0.0.1:4173/admin), choose **Steward’s inbox** (**Steward** on a phone). Enter **Steward’s WhatsApp number** and **Steward’s Facebook page** as needed. Choose **Save contact**. Choose **View page** to verify it. This changes only Steward’s page. Enter the salon number separately under **Settings**.
 2. Leave Steward’s number blank to hide public call and WhatsApp buttons. Visitors can still send a brief with **Send enquiry**. They need a name, WhatsApp number and short description. Email and a customer account are unnecessary.
-3. Open **Project inbox** to see new messages. The site shows a reference to the sender. The same reference appears on the owner’s copy. Anyone with owner access can read these enquiries. Keep the dashboard login private.
-4. To reply, open a brief and choose **Reply on WhatsApp**. Check which WhatsApp account is open before sending. Select **Mark contacted** after replying. **Archive** moves a brief out of Open and **Reopen** returns it to New. The inbox shows a brief for 180 days from submission. Older records are pruned on subsequent use. Private backups may contain an older copy.
-5. With a number saved, visitors can choose **Preview for WhatsApp** before submitting. **Send enquiry** saves the brief and gives it a reference. **Open WhatsApp** then offers a copy of that brief and reference for the visitor to send. Opening a direct contact icon by itself does not submit a form.
+3. Open **Steward’s inbox** to see new messages. A shortcut appears in **Appointments** when new briefs arrive. Search by name, phone, project or reference. The site shows a reference to the sender. The same reference appears on the owner’s copy. Anyone with owner access can read these enquiries. Keep the dashboard login private.
+4. Open a brief and choose **First reply**, **Plan a call** or **Follow up** in the reply assistant. Edit the draft and choose **Reply on WhatsApp**. Use your own WhatsApp account and tap **Send**. No message is sent automatically. Select **Mark contacted** after replying. **Archive** moves a brief out of Open and **Reopen** returns it to New. The inbox shows a brief for 180 days from submission. Older records are pruned on subsequent use. Private backups may contain an older copy.
+5. With a number saved, visitors can choose **Preview for WhatsApp** before submitting. **Send enquiry** saves the brief and gives it a reference. **Open WhatsApp** then offers a copy of that brief and reference for the visitor to send. A direct chat started from an icon goes to that messaging app only.
 
 ## Signing in for the first time
 
-Both the owner and customers need a password and an authenticator app. Guest bookings remain available without creating an account.
+**Owner** · Open **Studio login**. For your first online sign-in use the initial hosted password in the private setup file on the original Mac. If you have already paired the authenticator, use your current password and the code for the live site.
 
 1. Open **Google Authenticator**, Microsoft Authenticator or another app that supports time-based codes. Add an account and scan the QR code shown on the website. If you are using one phone, choose **Set up on this phone** to copy the key and enter it into your authenticator app as a time-based account.
 2. Type, paste or autofill the six digits from the app. Verification starts automatically. If needed, choose **Verify and continue**. On first setup your backup codes appear after verification. Each code works once. If it has just been accepted, wait for fresh digits before signing in again. Turn on automatic time on your phone if the codes fail.
 3. Save the eight one-use backup codes somewhere private, separately from your password and phone. The codes appear once. Never share a screenshot of a setup key, code or password.
-4. The owner signs in at **Studio login**. Customers choose the person icon, then **Create account**. Their email is a sign-in name. The site does not verify email ownership, send login codes by email or WhatsApp, or attach old guest bookings based on matching contact details.
-5. To replace a phone or refresh your backup codes, sign out, enter your password and select **Link a new phone** at verification. Use your current app or **Use a backup code**. Complete setup on the new phone, save the new codes and remove the old authenticator entry after checking the new one.
+4. To replace a phone or refresh your backup codes, sign out, enter your password and select **Link a new phone** at verification. Use your current app or **Use a backup code**. Complete setup on the new phone, save the new codes and remove the old authenticator entry after checking the new one.
 
-**Locked out?** A customer with a forgotten password can use **Forgot password?** with the authenticator and one unused backup code. A customer without the authenticator or a backup code cannot retrieve a private account using contact details alone. An owner with physical access to the private Mac installation can use the recovery steps under [Private data and backups](#private-data-and-backups).
+**Customers** · Sign up with a name, email and password only when you want your details, designs or visits saved across devices. Returning customers use email and password. The email is a sign-in name. The site does not verify it or import past visits by matching contact details. Guest bookings, private custom requests and reviews do not require an account.
+
+**Forgotten password** · Customers can choose **My account → Profile → Create recovery key** and keep their key somewhere private. **Forgot password?** takes the email, key and new password. An unused backup code from an older account also works. Resetting signs out existing sessions and consumes all previous recovery keys. Without a saved recovery key or backup code, a customer cannot recover the account by email or phone alone. For local owner recovery, see [Private data and backups](#private-data-and-backups).
+
+**Guest quote** · On a look, choose **Request a custom version**. Leave a name and WhatsApp number, send the request and choose **Copy private link**. Only share the link with people you trust. Anyone with it can view the thread, reply and book an offered quote. Use **Check for replies** or reopen the link. After booking keep the separate confirmation link for reviews.
 
 ## Try the studio locally
 
@@ -64,7 +67,7 @@ Both the owner and customers need a password and an authenticator app. Guest boo
 
 1. In **Services & prices**, set the price of Custom nail art. In **Designer & rewards**, enable one reward after one visit for a quick test. Add a charge to Chrome and save. Restore the intended business rules when testing is over.
 2. In another tab, open **Design a set**. Pick a colour, shape, length, finish and art. The preview is an illustration using a generated hand, so physical colours may vary. The estimate adds the selected extras to the service price. A blank base price requires a quote.
-3. Choose **Save design**. Create a customer account with test details and its own authenticator entry. Under **Profile**, add a WhatsApp number and optionally a county. Return to **Saved**, open the set, tap **Ask for a quote**, attach a photo if desired and send.
+3. Choose **Save design**. Create a customer account with a test email and password. Under **Profile**, add a WhatsApp number and optionally a county. Return to **Saved**, open the set, tap **Ask for a quote**, attach a photo if desired and send.
 4. In the owner dashboard, open **Requests**. Tap Refresh if needed. Choose **Ask a question** to clarify the idea or **Set a price** to select the right service duration and enter the whole final price. Under **This price covers**, choose the studio, a home visit with travel included, or either location for the same price. The client receives your reply under **My account → Requests**. WhatsApp is optional and you decide when to send a message.
 5. In the customer tab, choose the quote, **Accept & choose a time**, and confirm the appointment. A quote alone does not reserve a time. Requesting a change withdraws the old offer until the owner replies.
 6. Mark the visit complete in the dashboard. Record the amount received. Check the reward and review option under **My account → Bookings**. A reward can be applied to the next eligible priced booking. A cancellation returns reserved stamps. A guest booking cannot earn account rewards.
@@ -153,7 +156,7 @@ For terminal use, run these commands from the project folder. Use the same `DATA
 | `npm start` | Start the full server on the local computer. |
 | `npm run backup` | Make a consistent SQLite backup, run an integrity check and print its path. Copy backups to a separate private location. |
 | `npm run reset-password` | For a forgotten owner password, generate a new private `FIRST-LOGIN.txt`. Your authenticator remains linked. |
-| `npm run recover-owner` | Emergency use on your private Mac only if you also lost the owner authenticator and backup codes. This resets the owner password and removes the old owner factor. Link a new device immediately. Customer factors stay intact. |
+| `npm run recover-owner` | Emergency use on your private Mac only if you also lost the owner authenticator and backup codes. This resets the owner password and removes the old owner factor. Link a new device immediately. Customer accounts stay intact. |
 | `npm test` | Run the API, calendar, search and privacy checks with temporary databases. |
 | `npm run preview` | Rebuild the self-contained HTML demo from the source and starter content. |
 

@@ -2,7 +2,6 @@
 let initialAccountCheck = Promise.resolve(true);
 let member = null,
   accountPage = 'requests',
-  authContinuation = null,
   memberRefresh = 0;
 const closedRequest = (r) => ['closed', 'booked'].includes(r.status);
 function guestSaves() {
@@ -60,7 +59,7 @@ function serverOnly() {
   openModal(
     'compact prose',
     `${closeButton()}<h2 id="modal-title">Use the <em>studio app</em></h2>
-  <p>This HTML preview keeps sample data on this device. Start Studio opens the full website with accounts, private photos, requests and two-step sign-in.</p>
+  <p>This HTML preview keeps sample data on this device. Start Studio opens the full website with accounts, private photos, requests and owner verification.</p>
   <a class="btn" href="http://127.0.0.1:4173/#account">Open local studio ${icon('upRight', 16)}</a>`,
   );
 }
@@ -70,9 +69,8 @@ async function openAccount(page) {
   if (!member) return signIn('login', () => accountScreen(page || 'requests'));
   accountScreen(page || accountPage);
 }
-function signIn(kind = 'login', next, noticeMessage = '') {
+function signIn(kind = 'login', next, noticeMessage = '', options = {}) {
   if (portable) return serverOnly();
-  if (next) authContinuation = next;
   const create = kind === 'register',
     reset = kind === 'reset';
   openModal(
@@ -82,57 +80,63 @@ function signIn(kind = 'login', next, noticeMessage = '') {
   <p>${esc(
     noticeMessage ||
       (reset
-        ? 'Use your authenticator app and one unused backup code.'
+        ? 'Enter the recovery key you saved from Profile. An unused backup code from an older account also works. Without either, you can still book as a guest.'
         : create
-          ? 'Keep your favourite sets, ask for a quote and track appointments. You’ll need an authenticator app to finish setup.'
-          : 'Sign in to see your saved designs, appointments and quotes.'),
+          ? 'Save your details, designs and future visits in one place. You can book without an account.'
+          : 'Sign in for your saved details, designs and visits. You can also book as a guest.'),
   )}</p>
   ${
     !reset
-      ? `<div class="mode-switch"><button type="button" data-act="login-tab" data-id="login" ${pressed(!create)}>Sign in</button>
-    <button type="button" data-act="login-tab" data-id="register" ${pressed(create)}>Create account</button></div>`
+      ? `<div class="mode-switch"><button type="button" data-login="login" ${pressed(!create)}>Sign in</button>
+    <button type="button" data-login="register" ${pressed(create)}>Create account</button></div>`
       : ''
   }
   <form class="member-form" id="client-login">
-    ${create ? '<label class="field">Your name<input name="name" required maxlength="90" autocomplete="name"></label>' : ''}
-    <label class="field">Email address<input type="email" name="email" autocomplete="username" required maxlength="200"></label>
-    ${
-      reset
-        ? `<label class="field">Authenticator code<input autocomplete="one-time-code" inputmode="numeric" name="code" maxlength="6" required></label>
-       <label class="field">Backup code<input name="backup" required maxlength="30" autocomplete="off"></label>`
-        : ''
-    }
+    ${create ? `<label class="field">Your name<input name="name" required maxlength="90" autocomplete="name" value="${esc(options.name)}"></label>` : ''}
+    <label class="field">Email address<input type="email" name="email" autocomplete="username" required maxlength="200" value="${esc(options.email)}"></label>
+    ${reset ? '<label class="field">Recovery key<input name="recovery" required maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="none"></label>' : ''}
     ${passwordField('password', reset || create ? 'Choose a password' : 'Password', reset || create)}
     ${errorArea}
-    <button type="submit" class="btn">${reset ? 'Reset password' : 'Continue'} ${icon('right', 17)}</button>
-    ${!create ? `<button type="button" class="link" data-act="login-tab" data-id="${reset ? 'login' : 'reset'}">${reset ? 'Back to sign in' : 'Forgot password?'}</button>` : ''}
-  </form><p class="hint">${icon('lock', 14)} Two-step sign-in is required. You can also book as a guest.</p>`,
+    <button type="submit" class="btn">${reset ? 'Reset password' : create ? 'Create account' : 'Sign in'} ${icon('right', 17)}</button>
+    ${!create ? `<button type="button" class="link" data-login="${reset ? 'login' : 'reset'}">${reset ? 'Back to sign in' : 'Forgot password?'}</button>` : ''}
+    ${options.back ? `<button type="button" class="link" id="continue-guest">${icon('left', 16)} Continue as guest</button>` : ''}
+  </form>`,
   );
-  $('#client-login').onsubmit = (e) =>
-    submitTask(e, async (data, form) => {
-      const response = await request('/account/' + kind, data);
+  const form = $('#client-login');
+  const switchTo = (mode, message) =>
+    signIn(mode, next, message, {
+      ...options,
+      email: form.elements.email.value,
+      name: form.elements.namedItem('name')?.value || options.name,
+    });
+  for (const button of $$('[data-login]', modal))
+    button.onclick = () => {
+      if (!form.hasAttribute('aria-busy')) switchTo(button.dataset.login);
+    };
+  if (options.back)
+    $('#continue-guest').onclick = () => {
+      if (!form.hasAttribute('aria-busy')) options.back();
+    };
+  form.onsubmit = (e) =>
+    submitTask(e, async (data) => {
+      await request('/account/' + kind, data);
+      if (reset) {
+        if (form.isConnected) switchTo('login', 'Password updated. Sign in with your new password.');
+        return;
+      }
+      await syncMember();
       if (!form.isConnected) return;
-      if (reset)
-        return signIn(
-          'login',
-          null,
-          'Password updated. Sign in with your new password and the next code from your app.',
-        );
-      const done = authContinuation;
-      verifyScreen(response, async () => {
-        authContinuation = null;
-        await syncMember();
-        if (member && done) await done();
-        else await openAccount('requests');
-      });
+      check(member, 'Allow cookies for this site, then sign in again.');
+      if (next) await next();
+      else accountScreen('requests');
     });
 }
+// The studio owner is the only account that uses an authenticator.
 function verifyScreen(step, done, usingBackup = false) {
-  const pairing = step.setup,
-    owner = step.role === 'owner';
+  const pairing = step.setup;
   openModal(
     'compact verify',
-    `${closeButton()}<p class="eyebrow">${owner ? 'Owner' : 'Customer'} · Step 2 of 2</p>
+    `${closeButton()}<p class="eyebrow">Owner · Step 2 of 2</p>
    <h2 id="modal-title">${pairing ? 'Set up <em>two-step sign-in</em>' : usingBackup ? 'Use a <em>backup code</em>' : 'Enter your <em>code</em>'}</h2>
    ${
      pairing
@@ -163,10 +167,8 @@ function verifyScreen(step, done, usingBackup = false) {
   );
   if (!pairing) $('#switch-verification').onclick = () => verifyScreen(step, done, !usingBackup);
   $('#restart-signin').onclick = () => {
-    if (owner) {
-      closeModal();
-      renderLogin();
-    } else signIn();
+    closeModal();
+    renderLogin();
   };
   const verification = $('#verify-form');
   const field = verification.elements.code;
@@ -354,15 +356,46 @@ function memberProfile() {
     ${countyInput(p.county)}
     ${errorArea}<button type="submit" class="btn">Save my details ${icon('check', 17)}</button>
    </form>
-   <div class="account-card"><strong>${icon('lock', 17)} Two-step sign-in is on</strong>
-     <p>${member.remaining} backup code${member.remaining === 1 ? '' : 's'} left. To replace your authenticator or refresh your codes, sign in again and choose “Link a new phone”.</p>
-     <button type="button" class="link" data-act="change-client-password">Change password</button>
+   <div class="account-card"><strong>${icon('lock', 17)} Password &amp; recovery</strong>
+     <p>${member.hasRecovery ? 'Keep your recovery key somewhere private. Creating a new one replaces any previous key.' : 'Create an optional recovery key so you can reset a forgotten password.'}</p>
+     <div class="buttons">
+       <button type="button" class="link" data-act="change-client-password">Change password</button>
+       <button type="button" class="link" data-act="client-recovery">${member.hasRecovery ? 'Replace recovery key' : 'Create recovery key'}</button>
+     </div>
    </div>`;
   $('#save-profile').onsubmit = (e) =>
     submitTask(e, async (data) => {
       await memberAction({ ...data, action: 'profile' });
       accountScreen('profile');
       toast('Your details are saved');
+    });
+}
+function createRecoveryKey() {
+  openModal(
+    'compact',
+    `${closeButton()}<h2 id="modal-title">Recovery key</h2>
+    <p>Use this only if you forget your password. A new key replaces any previous key.</p>
+    <form class="member-form" id="create-recovery">
+      ${passwordField('current', 'Current password')}${errorArea}
+      <button type="submit" class="btn">Create a key</button>
+      <button type="button" class="link" data-act="account-tab" data-id="profile">Back to profile</button>
+    </form>`,
+  );
+  $('#create-recovery').onsubmit = (event) =>
+    submitTask(event, async (data, form) => {
+      const { key } = await request('/account/recovery', data);
+      if (!form.isConnected || !member) return;
+      member.hasRecovery = true;
+      openModal(
+        'compact',
+        `${closeButton()}<h2 id="modal-title">Save your recovery key</h2>
+      <p>Keep this key somewhere private. We’ll only show it once. Use it with your email to reset your password.</p>
+      <div class="manual-key"><code>${esc(key)}</code></div>
+      <div class="buttons">
+        <button type="button" class="link" data-act="copy" data-value="${esc(key)}">${icon('copy', 16)} Copy key</button>
+        <button type="button" class="btn small" data-act="account-tab" data-id="profile">Done</button>
+      </div>`,
+      );
     });
 }
 function editCustomerPassword() {
@@ -401,13 +434,12 @@ Object.assign(actionMap, {
   account: () => openAccount(),
   'account-tab': (el) => accountScreen(el.dataset.id),
   'refresh-account': () => openAccount(accountPage),
-  'login-tab': (el) => signIn(el.dataset.id),
+  'client-recovery': createRecoveryKey,
   'change-client-password': editCustomerPassword,
   'client-logout': async () => {
     await request('/account/logout', {});
     ++memberRefresh;
     putMember(null);
-    authContinuation = null;
     accountPage = 'requests';
     closeModal();
     toast('You’re signed out');

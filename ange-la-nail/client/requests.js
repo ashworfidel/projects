@@ -92,24 +92,33 @@ function requestLocationInput(studio, current, owner = false) {
     ${owner ? '<small>Include travel in the total for home visits.</small>' : ''}
   </label>`;
 }
-function ideaForm(seed = {}) {
-  if (!member)
-    return signIn(
-      'login',
-      () => ideaForm(seed),
-      'Sign in to send your idea privately and get the studio’s reply. You can attach a photo before you send it.',
-    );
-  const key = randomKey(),
-    p = member.profile;
+const threadURL = (key) => location.origin + '/#request/' + key;
+async function openGuestThread(key, draft = '') {
+  try {
+    const item = await request('/guest/thread', { key });
+    if (activeView !== 'visitor' || location.hash !== '#request/' + key) return;
+    requestDetail(item.id, false, { key, item });
+    if (draft && $('#request-reply')) $('#request-reply').elements.message.value = draft;
+  } catch (error) {
+    toast(error.message);
+  }
+}
+function ideaForm(seed = {}, draft = {}) {
+  if (portable) return serverOnly();
+  if (activeView !== 'visitor') return;
+  const key = draft.key || randomKey(),
+    account = member,
+    p = { ...account?.profile, ...draft.fields };
   const chosen = serviceFor(seed.serviceId) || serviceFor('art') || site.services[0];
-  const state = { image: '' };
+  const state = { image: draft.image || '' };
   openModal(
     'compact idea-panel',
     `${closeButton()}<p class="eyebrow">Private request</p>
   <h2 id="modal-title">Tell us your <em>idea</em></h2>
-  <p>The studio will reply in My account with a price or a question. Choose your appointment time after you’ve seen the quote.</p>
+  <p>${account ? 'Find the studio’s reply and price in My account.' : 'No account needed. You’ll get a private link to check replies and choose a time.'}</p>
   ${ideaSummary(seed)}
   <form class="member-form" id="idea-form">
+    ${account ? '' : `<label class="field">Your name<input name="name" autocomplete="name" required maxlength="90" value="${esc(p.name)}"></label>`}
     ${
       seed.design
         ? `<strong>${esc(chosen.name)} · ${price(designEstimate(site, seed.design).total)}</strong>`
@@ -119,34 +128,62 @@ function ideaForm(seed = {}) {
           )}</select></label>`
     }
     ${requestLocationInput(site.studio, '')}
-    ${imagePicker()}
+    ${imagePicker('reference', state.image)}
     <label class="field">Your idea<textarea name="note" rows="3" maxlength="900" placeholder="Tell us about the colours, shape, details or budget you have in mind."></textarea></label>
     <div class="fields">
-      <label class="field">WhatsApp (optional)<input type="tel" name="phone" placeholder="+231" value="${esc(p.phone)}" maxlength="28" autocomplete="tel"></label>
+      <label class="field">WhatsApp${account ? ' (optional)' : ''}<input type="tel" name="phone" ${account ? '' : 'required'} placeholder="+231" value="${esc(p.phone)}" maxlength="28" autocomplete="tel"></label>
       ${countyInput(p.county)}
       ${preferenceInputs()}
     </div>
     ${errorArea}
     <button class="btn" type="submit">Send request ${icon('right', 17)}</button>
-    <button class="link" type="button" data-act="account-tab" data-id="requests">My requests</button>
+    ${
+      account
+        ? '<button class="link" type="button" data-act="account-tab" data-id="requests">My requests</button>'
+        : '<button class="link" type="button" id="save-request-account">Sign in to save this in My account</button>'
+    }
   </form>`,
   );
   const form = $('#idea-form');
+  if (draft.fields) {
+    for (const [name, value] of Object.entries(draft.fields)) {
+      const field = form.elements.namedItem(name);
+      if (field && value) field.value = value;
+    }
+    if (p.reason || p.occasion) $('.preference-box', form).open = true;
+    if (account && !p.phone) form.elements.phone.value = account.profile.phone;
+    if (account && !p.county) form.elements.county.value = account.profile.county;
+  }
   listenReference(form, state);
+  if (!account)
+    $('#save-request-account').onclick = () => {
+      if (form.hasAttribute('aria-busy') || $('button[type="submit"]', form).disabled) return;
+      const fields = Object.fromEntries(new FormData(form));
+      const resume = () => ideaForm(seed, { fields, key, image: state.image });
+      signIn('login', resume, 'Save this request and the studio’s replies to your account.', {
+        name: fields.name,
+        back: resume,
+      });
+    };
   form.onsubmit = (e) =>
     submitTask(e, async (data) => {
-      const result = await memberAction(
-        {
-          ...data,
-          key,
-          serviceId: data.serviceId || chosen.id,
-          lookId: seed.lookId || '',
-          design: seed.design,
-          image: state.image,
-        },
-        '/account/request',
-      );
-      requestDetail(result.requestId, false);
+      const payload = {
+        ...data,
+        key,
+        serviceId: data.serviceId || chosen.id,
+        lookId: seed.lookId || '',
+        design: seed.design,
+        image: state.image,
+      };
+      if (account) {
+        const result = await memberAction(payload, '/account/request');
+        if (form.isConnected) requestDetail(result.requestId, false);
+      } else {
+        const item = await request('/guest/request', payload);
+        if (!form.isConnected) return;
+        history.replaceState(null, '', threadURL(key));
+        requestDetail(item.id, false, { key, item });
+      }
       toast('Request sent to the studio');
     });
 }
@@ -205,7 +242,7 @@ function ownerQuoteForm(r) {
     <label class="field">Message<textarea name="message" rows="2" maxlength="800" placeholder="What’s included or what would you like to ask?"></textarea></label>
     ${errorArea}
     <button class="btn" type="submit">Send quote ${icon('right', 17)}</button>
-    <p class="hint">This reply goes to the client’s account. A new reply replaces any open quote.</p>
+    <p class="hint">${r.guest ? 'This reply appears on the guest’s private link. You can also let them know on WhatsApp.' : 'This reply goes to the client’s account.'} A new reply replaces any open quote.</p>
  </form>`;
 }
 function clientReplyForm(r) {
@@ -222,8 +259,8 @@ function clientReplyForm(r) {
      ${errorArea}<button type="submit" class="btn ghost">Send reply ${icon('right', 17)}</button>
    </form>`;
 }
-function requestDetail(id, owner) {
-  const r = (owner ? board : member)?.requests.find((item) => item.id === id);
+function requestDetail(id, owner, guest = null) {
+  const r = guest?.item || (owner ? board : member)?.requests.find((item) => item.id === id);
   if (!r) return toast('Open your requests to see the latest message.');
   const profile = [
     r.kind ? 'Requested · ' + visitKind(r.kind) : '',
@@ -238,28 +275,58 @@ function requestDetail(id, owner) {
     `${closeButton()}<p class="eyebrow">Request · ${refCode(r)}</p>
   <h2 id="modal-title">${esc(owner ? r.name : r.service)}</h2>
   <div class="account-row"><span>${owner ? esc(r.service) : friendlyDate(r.created)}</span>${requestBadge(r, owner)}</div>
-  ${owner ? `<div class="buttons">${r.phone ? external(whatsLink(r.phone, 'Hi ' + r.name + ', please check your request in My account at ' + site.studio.name + '.'), icon('whatsapp', 16) + ' WhatsApp', 'link') : ''}<a class="link" href="mailto:${esc(r.email)}">${icon('mail', 16)} Email</a></div>` : ''}
+  ${owner ? `<div class="buttons">${r.phone ? external(whatsLink(r.phone, 'Hi ' + r.name + ', please check ' + (r.guest ? 'your private request link' : 'My account') + ' for an update from ' + site.studio.name + '.'), icon('whatsapp', 16) + ' WhatsApp', 'link') : ''}${r.email ? `<a class="link" href="mailto:${esc(r.email)}">${icon('mail', 16)} Email</a>` : ''}</div>` : ''}
+  ${
+    guest
+      ? `<div class="account-card">
+    <strong>${icon('lock', 16)} Keep your private link</strong>
+    <p>Save this link for replies. Anyone with it can read the conversation, reply or book your quote.</p>
+    <div class="buttons"><button class="link" type="button" data-act="copy" data-value="${esc(threadURL(guest.key))}">${icon('copy', 15)} Copy private link</button>
+      <button class="link" type="button" id="refresh-guest">${icon('refresh', 15)} Check for replies</button></div>
+    ${r.hasPhoto ? '<small>Your photo was shared privately with the studio.</small>' : ''}
+  </div>`
+      : ''
+  }
   ${ideaSummary(r)}${profile ? `<p class="hint">${esc(profile)}</p>` : ''}
   ${threadMarkup(r, owner)}
   ${closedRequest(r) ? '' : owner ? ownerQuoteForm(r) : clientReplyForm(r)}
   ${
     r.status === 'booked'
       ? `<p>Booking · ${esc(r.visitId.slice(0, 8).toUpperCase())}</p>
-    <button class="btn small" type="button" data-act="${owner ? 'request-visit' : 'account-tab'}" data-id="${owner ? r.visitId : 'visits'}">View booking</button>`
+    ${guest ? '<p>Use the confirmation link you received when booking to view your visit.</p>' : `<button class="btn small" type="button" data-act="${owner ? 'request-visit' : 'account-tab'}" data-id="${owner ? r.visitId : 'visits'}">View booking</button>`}`
       : ''
   }
   <div class="member-bottom">
-   <button type="button" class="link" data-act="${owner ? 'close' : 'account-tab'}" data-id="requests">${icon('left', 16)} Requests</button>
+   <button type="button" class="link" data-act="${owner || guest ? 'close' : 'account-tab'}" data-id="requests">${icon('left', 16)} ${guest ? 'Done' : 'Requests'}</button>
    ${closedRequest(r) ? '' : `<button type="button" class="link remove" id="end-request">Close request</button>`}
   </div>`,
   );
+  if (guest)
+    $('#refresh-guest').onclick = () =>
+      openGuestThread(guest.key, $('#request-reply')?.elements.message.value);
   if (closedRequest(r)) return;
+  if (!owner && r.quote) {
+    $('[data-act="approve-quote"]').onclick = () => {
+      const s = serviceFor(r.quote.serviceId);
+      if (
+        !s ||
+        s.minutes !== r.quote.minutes ||
+        site.studio.currency !== r.quote.currency ||
+        (r.quote.kind && !site.studio[r.quote.kind])
+      )
+        return toast('Ask the studio for an updated quote.');
+      startBooking(s.id, '', { quoteRequest: r, guest });
+    };
+  }
   const send = async (values) => {
     const payload = { id: r.id, version: r.version, ...values };
     if (owner) {
       applyBoard(await request('/admin/reply', payload));
       renderOwner();
       closeModal();
+    } else if (guest) {
+      const item = await request('/guest/reply', { ...payload, key: guest.key });
+      if (location.hash === '#request/' + guest.key) requestDetail(id, false, { ...guest, item });
     } else {
       await memberAction(payload, '/account/reply');
       requestDetail(id, false);
@@ -306,7 +373,8 @@ async function refreshReplies() {
   if (!member || document.hidden || activeView !== 'visitor') return;
   const panel = modalType,
     reply = $('#request-reply');
-  if (modal.open && panel !== 'compact member-panel' && !reply) return;
+  if (location.hash.startsWith('#request/') || (modal.open && panel !== 'compact member-panel' && !reply))
+    return;
   if (reply?.getAttribute('aria-busy') === 'true') return;
   const before = member;
   try {
@@ -349,19 +417,6 @@ Object.assign(actionMap, {
   'ask-look': (el) => {
     const g = lookFor(el.dataset.id);
     ideaForm({ lookId: g.id, serviceId: g.service, look: g.name });
-  },
-  'approve-quote': (el) => {
-    const r = member.requests.find((item) => item.id === el.dataset.id);
-    if (!r?.quote || r.status !== 'quoted') return openAccount('requests');
-    const s = serviceFor(r.quote.serviceId);
-    if (
-      !s ||
-      s.minutes !== r.quote.minutes ||
-      site.studio.currency !== r.quote.currency ||
-      (r.quote.kind && !site.studio[r.quote.kind])
-    )
-      return toast('Ask the studio for an updated quote.');
-    startBooking(s.id, '', { quoteRequest: r });
   },
   'reply-mode': (el) => {
     const question = el.dataset.id === 'question',

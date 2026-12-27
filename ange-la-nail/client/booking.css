@@ -4,6 +4,27 @@
   gap: 19px;
   min-width: 0;
 }
+.guest-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  margin: 0 0 20px;
+  background: var(--blush);
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.guest-option small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  margin-top: 3px;
+}
 .booking-panel {
   width: 930px;
 }

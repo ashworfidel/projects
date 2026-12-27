@@ -145,8 +145,9 @@ function contactLinks(profile, message = '', preview = false) {
       if (preview && !(field in profile)) return '';
       const value = profile[field];
       const url = field === 'phone' && value ? whatsLink(value, message) : value;
-      const glyph = `<span class="channel-icon ${shape}">${icon(shape, shape === 'facebook' ? 17 : 19)}</span>`;
-      if (url) return external(url, glyph + label + icon('upRight', 14), 'channel-link');
+      const glyph = `<span class="channel-icon ${shape}">${icon(shape, shape === 'facebook' ? 23 : 25)}</span>`;
+      if (url)
+        return `<a class="channel-link" href="${esc(url)}" aria-label="${label}" title="${label}" target="_blank" rel="noopener noreferrer">${glyph}</a>`;
       if (!preview) return '';
       return `<button type="button" class="channel-link missing" data-contact-field="${field}">${glyph}${value === null ? 'Check' : 'Add'} ${label}</button>`;
     })
@@ -184,7 +185,8 @@ async function request(endpoint, body) {
   if (!response.ok) {
     if (response.status === 401 && member && (endpoint.startsWith('/account/') || endpoint === '/book')) {
       putMember(null);
-      signIn('login', () => openAccount(), 'Your session ended. Sign in to continue.');
+      if (endpoint !== '/book' || booking?.quoted)
+        signIn('login', () => openAccount(), 'Your session ended. Sign in to see saved information.');
     }
     if (response.status === 401 && endpoint.startsWith('/admin/')) {
       board = null;
@@ -300,6 +302,7 @@ function closeModal() {
     location.hash === '#book/studio' ||
     location.hash === '#book/home' ||
     location.hash.startsWith('#visit/') ||
+    location.hash.startsWith('#request/') ||
     location.hash.startsWith('#look/') ||
     location.hash.startsWith('#review/') ||
     location.pathname.startsWith('/look/')

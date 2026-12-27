@@ -4,17 +4,17 @@
 
 The existing Vercel project is **ange-la-nail**. Its two Supabase databases are already initialized. The production settings are stored in Vercel. **Skip the database setup commands** for these projects.
 
-1. Open the existing Vercel project and set **Root Directory** to `ange-la-nail`. That folder contains both `package.json` and `vercel.json`. Other projects can live alongside it.
-2. When ready to publish, choose **Settings → Git → Connect Git Repository**. Select `ashworfidel/projects` and use `main` as the production branch. Check the production deployment. If it has not started, create a deployment from that branch. Production data is unavailable to preview builds.
+1. Keep the Vercel **Root Directory** set to `ange-la-nail`. That folder contains both `package.json` and `vercel.json`. Other projects can live alongside it.
+2. The connected production branch is `main` on `ashworfidel/projects`. Check that the latest successful Vercel deployment matches the commit you intended to publish. Production data is unavailable to preview builds.
 3. On the final HTTPS site open `/admin`. The first hosted password is in `HOSTED-LOGIN.txt` in the original Mac’s private `.studio-data/hosting` folder. Enrol a new authenticator entry, save the backup codes privately, then change the password. Keep the private environment backup away from the repository.
-4. In **Settings** confirm prices, hours, public address and the salon’s WhatsApp and Facebook details. In **Website enquiries** set Steward’s WhatsApp and Facebook details. Verify both sets of links on a phone.
+4. In **Settings** confirm prices, hours, public address and the salon’s WhatsApp and Facebook details. In **Steward’s inbox → Contact icons** set Steward’s WhatsApp and Facebook details. Verify both sets of links on a phone.
 5. Check an online appointment and a website enquiry before sharing the public address. The Mac continues to use its own private test database. Later local changes do not sync with Supabase.
 
 | Where | Saved information |
 | --- | --- |
 | Supabase project `angelanail`, schema `nail_studio` | Studio settings, calendar, bookings, customers, owner sign-in, reviews, uploads and usage counts |
 | Supabase project `steward`, schema `steward` | Website contact links in `contact` and project briefs in `enquiries` |
-| Owner dashboard `/admin?tab=web` | Enquiry list, contact preview, reply links and status controls |
+| Owner dashboard `/admin?tab=web` | Enquiry list, search, reply assistant, contact icons and status controls |
 
 Steward can also view individual messages in the Supabase Table Editor by selecting the **steward** schema and the **enquiries** table. Use the website inbox for replies and status changes. The reference on a message is the same one shown to the person who sent it. The website inbox hides enquiries after 180 days and cleans up expired rows on subsequent submissions.
 
@@ -71,11 +71,11 @@ Set environment variables **before deploying**.
 | `DATABASE_URL` | Production only. Use the private PostgreSQL URL for that environment. Use a different database for a preview build. |
 | `STEWARD_DATABASE_URL` | Production only. Use the dedicated website enquiry login for the Steward project. |
 | `STUDIO_DB_CA` | Trusted PEM certificate, with normal or escaped line breaks. Both production connections use it. |
-| `STUDIO_MFA_KEY` | Required for sign-in and new traffic counts. Generate a fresh 32-byte cryptographically random secret encoded as exactly 64 hexadecimal characters with a password manager or secret manager. Keep it on the server only. Use separate values for production and preview. |
+| `STUDIO_MFA_KEY` | Required for owner verification and new traffic counts. Generate a fresh 32-byte cryptographically random secret encoded as exactly 64 hexadecimal characters with a password manager or secret manager. Keep it on the server only. Use separate values for production and preview. |
 | `PUBLIC_ORIGIN` | Optional canonical production HTTPS origin, such as `https://salon.example`. No subdirectory. The function also recognises Vercel's system deployment addresses. |
 | Vercel system variables | Allow Vercel to expose `VERCEL`, `VERCEL_URL`, `VERCEL_ENV` and `VERCEL_PROJECT_PRODUCTION_URL` to the function. |
 
-Keep a separate protected backup of the matching authenticator key. Every instance connected to a given database must use the same key across releases. Replacing or losing it prevents the server from reading enrolled authenticators. The local Mac key is unrelated. A database backup and its corresponding key are both needed to restore the hosted studio. Sign-ins use password verification followed by a time-based code or one-use backup. Follow the [OWASP guidance for multi-factor authentication](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html) and [NIST guidance on authenticator management](https://pages.nist.gov/800-63-4/sp800-63b.html) when maintaining this flow.
+Keep a separate protected backup of the matching authenticator key. Every instance connected to a given database must use the same key across releases. Replacing or losing it prevents the server from reading enrolled authenticators. The local Mac key is unrelated. A database backup and its corresponding key are both needed to restore the hosted studio. Owner sign-ins require a password followed by a time-based code or one-use backup. Customers sign in with email and password. Follow the [OWASP guidance for multi-factor authentication](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html) and [NIST guidance on authenticator management](https://pages.nist.gov/800-63-4/sp800-63b.html) when maintaining this flow.
 
 Keep database settings server-side. There is no need to set the initial owner password on Vercel. Use the owner's approved release timing. Importing a repository or pushing to a connected production branch can start a deployment.
 
@@ -90,14 +90,14 @@ Keep database settings server-side. There is no need to set the initial owner pa
 
 ## Check website enquiries and review access
 
-- Open `/steward` through **Talk to Steward** in the footer. Use `/admin?tab=web` to sign in and set Steward’s WhatsApp number and Facebook page under **Website enquiries**. The salon has its own contact settings at `/admin?tab=settings`. The configured links appear only on the corresponding page. **Send enquiry** records the brief in the project inbox even if the visitor never opens WhatsApp. The inbox is available to the authenticated owner. No WhatsApp API token is needed.
-- Submit a fictional brief and match its reference in the **Project inbox**. Confirm the owner can see and update its status. Review the WhatsApp draft without sending it. Clear the contact if direct calls and chat should stay hidden. Enquiries are visible for 180 days. Anyone with dashboard access can read them.
+- Open `/steward` through **Talk to Steward** in the footer. Use `/admin?tab=web` to sign in and set Steward’s WhatsApp number and Facebook page under **Contact icons**. The salon has its own contact settings at `/admin?tab=settings`. The configured links appear only on the corresponding page. **Send enquiry** records the brief in the project inbox even if the visitor never opens WhatsApp. The inbox is available to the authenticated owner. No WhatsApp API token is needed.
+- Submit a fictional brief and match its reference in **Steward’s inbox**. Confirm the owner can see and update its status. Review the WhatsApp draft without sending it. Clear the contact if direct calls and chat should stay hidden. Enquiries are visible for 180 days. Anyone with dashboard access can read them.
 - Sign in as a test client and complete a sample appointment as owner. Verify **Leave a review** shows **Rate visit** on that account. Repeat with a guest who opted into remembering a visit. Remembered access depends on the same browser and host, and expires after 120 days. The private link still works on a second device.
 - Only publish client reviews with consent. A copied one-use link allows the recipient to submit the review. Keep it out of public pages, screenshots, logs and social posts.
 
 ## Verify reporting and private customer features
 
-1. Sign up with a test email and an independent authenticator. Send an idea, answer it from **Requests**, accept the quote, then check the resulting appointment. Owner sessions last up to 12 hours. Customer sessions last up to seven days.
+1. Sign up with a test email and password. Send an idea, answer it from **Requests**, accept the quote and check the appointment. Repeat as a guest with the private request link. Check **Profile → Create recovery key** and **Forgot password?** on a test account. Owner sessions last up to 12 hours. Customer sessions last up to seven days.
 2. Confirm that the **No thanks** choice allows a customer to book without sending optional analytics. After opting in on a test device, check traffic by channel, approximate region and search. Only on Vercel, the implementation uses [Vercel location headers](https://vercel.com/docs/headers/request-headers) and maps [Liberian subdivision codes](https://www.geonames.org/LR/administrative-division-liberia.html) to county names. No IP lookup service is invoked. A network may return a different city, region or no location. Voluntary county answers are reported separately.
 3. Verify the [Liberian country code](https://www.itu.int/dms_pub/itu-t/oth/02/02/T02020000790012PDFE.pdf) and the owner’s contact details. The site opens social apps for manual sending. Email is an account name, with no email verification or message-delivery service configured.
 4. Before taking real client information, agree the studio's retention, contact, privacy and account-recovery procedures. Keep appointment data, uploaded photos and authenticator backups private. Counted search terms are limited to salon vocabulary. Traffic records expire after 90 days and are pruned on subsequent usage. Database backups have a separate lifecycle.

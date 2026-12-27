@@ -140,65 +140,75 @@ async function newChallenge(tx, state, master, now, needsSetup) {
   );
   return { challenge, setup, role: state.role };
 }
-// Password verification only returns a short-lived challenge. An unverified sign-up never owns an email.
-export async function beginAuth(tx, path, body, master, now) {
-  factorKey(master);
-  const owner = path === '/api/login';
-  const registering = path === '/api/account/register';
-  const email = owner ? '' : emailOf(body);
-  let user = owner ? null : await accountByEmail(tx, email);
-  let credential;
+// Customer passwords issue only a customer session. Provision the email and account
+// together under the store's write lock so concurrent registrations cannot race.
+export async function signInCustomer(tx, body, registering, now, oldToken) {
+  const email = emailOf(body);
+  let user = await accountByEmail(tx, email);
   if (registering) {
     check(!user, 'This email is already in use. Try signing in.', 409);
-    credential = passwordRecord(safePassword(body.password));
     user = {
       id: newId(),
       email,
       ...customerProfile(body),
       created: now,
-      password: credential,
+      password: passwordRecord(safePassword(body.password)),
       epoch: freshToken(),
       saved: [],
       designs: [],
     };
+    await saveAccount(tx, user);
+    await tx.put('logins', loginId(email), { id: user.id });
   } else {
-    credential = owner ? await tx.credential() : user?.password;
-    // Perform the same password hash even for unknown email addresses.
-    const valid = validPassword(credential || (await tx.credential()), body.password);
-    check(credential && valid, owner ? 'Incorrect studio password.' : fail, 401);
+    // Keep the password hash work the same even when no such customer exists.
+    const valid = validPassword(user?.password || '0'.repeat(32) + ':' + '0'.repeat(128), body.password);
+    check(user?.password && valid, fail, 401);
+    if (user.factor) {
+      // Retire the old phone pairing, keeping only unused recovery digests.
+      user.recovery = user.factor.backup || [];
+      delete user.factor;
+      await saveAccount(tx, user);
+    }
   }
-  const factor = owner ? await tx.record('owner', 'studio') : user.factor;
-  const state = {
-    role: owner ? 'owner' : 'customer',
-    subject: owner ? 'owner' : user.id,
-    label: owner ? 'Studio owner' : email,
-    proof: credential.split(':')[0],
-    generation: factor?.version || null,
-    ...(registering ? { registration: user } : {}),
-  };
-  return newChallenge(tx, state, master, now, !factor);
+  await tx.expire(now);
+  return newClientSession(tx, user, now, oldToken);
 }
-export async function finishAuth(tx, body, master, now, oldToken) {
+export async function beginOwnerAuth(tx, body, master, now) {
+  factorKey(master);
+  const credential = await tx.credential();
+  check(validPassword(credential, body.password), 'Incorrect studio password.', 401);
+  const factor = await tx.record('owner', 'studio');
+  return newChallenge(
+    tx,
+    {
+      role: 'owner',
+      subject: 'owner',
+      label: 'Studio owner',
+      proof: credential.split(':')[0],
+      generation: factor?.version || null,
+    },
+    master,
+    now,
+    !factor,
+  );
+}
+export async function finishOwnerAuth(tx, body, master, now) {
   check(typeof body.challenge === 'string' && body.challenge.length === 43, restart, 401);
   const key = fingerprint(body.challenge),
     state = await tx.record('challenge', key);
-  check(state?.expires > now && state.attempts < 6, restart, 401);
-  const owner = state.role === 'owner',
-    subject = state.subject;
-  const user = owner ? null : state.registration || (await tx.record('accounts', subject));
-  const credential = owner ? await tx.credential() : user?.password;
-  const current = owner ? await tx.record('owner', 'studio') : user?.factor;
+  check(
+    state?.role === 'owner' && state.subject === 'owner' && state.expires > now && state.attempts < 6,
+    restart,
+    401,
+  );
+  const subject = 'owner';
+  const credential = await tx.credential();
+  const current = await tx.record('owner', 'studio');
   check(
     credential?.split(':')[0] === state.proof && (current?.version || null) === state.generation,
     restart,
     401,
   );
-  if (state.registration)
-    check(
-      !(await tx.record('logins', loginId(user.email))),
-      'This account is ready. Sign in to continue.',
-      409,
-    );
   const code = clean(body.code, 40, 'Code', true).replace(/\s/g, '');
   const factor = state.pending || current;
   const validOtp = acceptOtp(factor, code, master, subject, now);
@@ -211,15 +221,9 @@ export async function finishAuth(tx, body, master, now, oldToken) {
   }
   await tx.forget('challenge', key);
   const backup = state.pending ? newRecovery(factor, subject) : undefined;
-  if (owner) await tx.put('owner', 'studio', factor);
-  else {
-    user.factor = factor;
-    if (state.pending) user.epoch = freshToken();
-    await saveAccount(tx, user);
-    if (state.registration) await tx.put('logins', loginId(user.email), { id: user.id });
-  }
+  await tx.put('owner', 'studio', factor);
   if (!state.pending && body.replace === true) {
-    const { pending, registration, expires, attempts, ...identity } = state;
+    const { pending, expires, attempts, ...identity } = state;
     return { again: await newChallenge(tx, identity, master, now, true) };
   }
   return {
@@ -227,21 +231,27 @@ export async function finishAuth(tx, body, master, now, oldToken) {
     version: state.proof + '.' + factor.version,
     backup,
     remaining: factor.backup.length,
-    token: owner ? undefined : await newClientSession(tx, user, now, oldToken),
   };
 }
-export async function resetCustomerPassword(tx, body, master, now) {
+// A recovery key is optional and never requested at sign-in. It is shown once.
+export async function issueRecoveryKey(tx, token, body, now) {
+  const user = await findCustomer(tx, token, now, true);
+  check(validPassword(user.password, body.current), 'Check your current password.');
+  const key = randomBytes(16).toString('hex').toUpperCase().match(/.{4}/g).join('-');
+  user.recovery = [backupDigest(user.id, key)];
+  delete user.factor;
+  await saveAccount(tx, user);
+  return { key };
+}
+export async function resetCustomerPassword(tx, body) {
   const user = await accountByEmail(tx, emailOf(body));
-  const error = 'Check your email, authenticator code and backup code.';
-  check(
-    user &&
-      acceptOtp(user.factor, clean(body.code, 10), master, user.id, now) &&
-      useRecovery(user.factor, clean(body.backup, 32), user.id),
-    error,
-    401,
-  );
+  const key = clean(body.recovery, 64);
+  const allowed = user?.recovery ?? user?.factor?.backup;
+  check(key && allowed?.includes(backupDigest(user.id, key)), 'Check your email and recovery key.', 401);
   user.password = passwordRecord(safePassword(body.password));
   user.epoch = freshToken();
+  delete user.recovery;
+  delete user.factor;
   await saveAccount(tx, user);
 }
 export async function changeCustomerPassword(tx, token, body, now) {

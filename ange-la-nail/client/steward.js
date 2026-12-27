@@ -19,6 +19,7 @@ let stewardNumber = '',
   stewardFacebook = '',
   receivedProject = null,
   caseNumber = 0,
+  webSearch = '',
   webFilter = 'all';
 const examples = [
   [
@@ -79,7 +80,7 @@ function renderSteward(profile) {
          <p class="st-overline"><span></span> Website design &amp; development</p>
          <h1 id="st-title">Show your<br>idea to the<br><em>world.</em></h1>
          <p class="st-blurb">I’m Steward. I build websites where people can discover your work, book a service or buy what you sell.</p>
-         <div class="st-links"><a class="st-primary" href="#steward-brief">Start a project ${icon('down', 19)}</a><span data-web-chat></span></div>
+         <div class="st-links"><a class="st-primary" href="#steward-brief">Start a project ${icon('down', 19)}</a><span class="contact-channels" data-web-chat></span></div>
        </div>
        <div class="st-showpiece">
          <div class="st-orbit" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
@@ -112,17 +113,14 @@ function applyWebContact(profile) {
   if (warning) warning.hidden = !profile?.unavailable;
   stewardNumber = profile?.phone || '';
   stewardFacebook = profile?.facebook || '';
-  const url = whatsLink(stewardNumber, stewardGreeting());
-  $('[data-web-socials]').innerHTML = contactLinks(
-    { phone: stewardNumber, facebook: stewardFacebook },
-    stewardGreeting(),
-  );
-  $('[data-web-chat]').innerHTML = stewardNumber
-    ? external(url, icon('whatsapp', 20) + ' WhatsApp', 'st-chat')
+  const channels = contactLinks({ phone: stewardNumber, facebook: stewardFacebook }, stewardGreeting());
+  $('[data-web-socials]').innerHTML = channels;
+  $('[data-web-chat]').innerHTML = channels;
+  const call = stewardNumber
+    ? `<a class="channel-link" href="tel:${esc(stewardNumber)}" aria-label="Call Steward" title="Call Steward">${icon('phone', 20)}</a>`
     : '';
-  $('[data-web-direct]').innerHTML = stewardNumber
-    ? `<div class="st-contact-direct">
-    <a href="tel:${esc(stewardNumber)}">${icon('phone', 18)} ${esc(stewardNumber)}</a>${external(url, icon('whatsapp', 19) + ' Message me on WhatsApp', 'st-whatsapp')}</div>`
+  $('[data-web-direct]').innerHTML = channels
+    ? `<div class="contact-channels st-contact-direct">${channels}${call}</div>`
     : '';
   const quick = $('#steward-send-wa');
   if (quick) quick.hidden = !stewardNumber;
@@ -160,7 +158,7 @@ function projectForm() {
     </div>
     <label class="field">Your idea<textarea rows="4" name="brief" minlength="5" maxlength="1200" required placeholder="I run a small business and I’d like customers to…"></textarea></label>
     <label class="st-honey" aria-hidden="true">Leave blank<input tabindex="-1" name="companyLink" autocomplete="off"></label>
-    <p class="st-note">${icon('lock', 16)}<span>Steward and the site administrator can read your enquiry for 180 days. Your number is for project replies only.</span></p>
+    <p class="st-note">${icon('lock', 16)}<span>Send enquiry saves your brief in Steward’s inbox for 180 days. The site administrator can read it. Your number is for project replies only.</span></p>
     ${errorArea}
     <div class="st-submit"><button class="st-primary" type="submit">Send enquiry ${icon('right', 20)}</button>
      <button id="steward-send-wa" class="st-by-wa" type="button" hidden>${icon('whatsapp', 19)} Preview for WhatsApp</button></div>
@@ -277,19 +275,31 @@ function showWebInbox() {
       <button type="button" class="btn small" data-act="refresh-owner">Try again ${icon('right', 17)}</button></div>`;
     return;
   }
-  $('#owner-view').innerHTML = `<section class="owner-card st-owner">
-    <div class="st-owner-top"><div><p class="eyebrow">Steward · Web design</p><h2>Website contact</h2></div><a href="${stewardHome()}" ${portable ? '' : 'target="_blank" rel="noopener"'} class="link">View page ${icon('upRight', 15)}</a></div>
-    <p class="owner-sub">These links appear only on Steward’s page. Leave either field blank to hide that icon. The enquiry form always works.</p>
+  $('#owner-view').innerHTML = `<section class="owner-card st-inbox">
+    <div class="st-owner-top"><h2>Website enquiries</h2>
+      <a href="${stewardHome()}" ${portable ? '' : 'target="_blank" rel="noopener"'} class="link">View page ${icon('upRight', 15)}</a>
+    </div>
+    <p class="hint">${
+      portable
+        ? 'Preview messages are visible to anyone using this browser. Use sample details only.'
+        : 'Every submitted form stays here for 180 days, even if your number is hidden. Direct chats go to WhatsApp or Facebook. Open a brief to prepare a reply.'
+    }</p>
+    <label class="search-field">${icon('search', 17)}<input id="web-search" type="search" aria-label="Search website enquiries" maxlength="120" autocomplete="off" placeholder="Name, phone, project or reference" value="${esc(webSearch)}"></label>
+    <div id="web-list"></div>
+  </section>
+  <section class="owner-card st-owner">
+    <p class="eyebrow">Steward · Web design</p><h2>Contact icons</h2>
+    <p class="owner-sub">These icons open your own WhatsApp chat or Facebook page. Leave a field blank to hide the icon. The salon has separate contact settings.</p>
     <form id="steward-contact">
       <label class="field">Steward’s WhatsApp number<input name="phone" maxlength="28" autocomplete="off" type="tel" value="${esc(profile.phone)}" placeholder="+231"></label>
       <label class="field">Steward’s Facebook page<input name="facebook" type="url" maxlength="250" autocomplete="off" value="${esc(profile.facebook || '')}" placeholder="https://www.facebook.com/…"></label>
       <button type="submit" class="btn small">Save contact ${icon('check', 17)}</button>${errorArea}
       ${contactPreview}
-    </form></section>
-    <section class="owner-card st-inbox">
-    <h2>Project inbox</h2>
-    <p class="hint">${portable ? 'Preview messages are visible to anyone using this browser. Use sample details only.' : 'These briefs are separate from nail bookings. Only the dashboard owner can read them. Enquiries stay here for 180 days.'}</p>
-    <div id="web-list"></div></section>`;
+    </form></section>`;
+  $('#web-search').oninput = (event) => {
+    webSearch = event.target.value;
+    renderWebMessages();
+  };
   const form = $('#steward-contact');
   previewContacts(form, stewardGreeting());
   form.oninput = (event) => (event.target.dataset.dirty = 'yes');
@@ -319,12 +329,23 @@ function showWebInbox() {
   renderWebMessages();
 }
 function renderWebMessages() {
-  const entries = board.web?.messages || [];
+  const digits = webSearch.trim().replace(/[\s().+-]/g, '');
+  const phoneSearch = /^\d{4,}$/.test(digits) ? digits.replace(/^0(?=[578])/, '231') : '';
+  const entries = (board.web?.messages || []).filter(
+    (m) =>
+      (phoneSearch && m.phone.includes(phoneSearch)) ||
+      matchesWords(
+        [m.name, m.business, m.phone, m.reference, projectLabel(m.type), m.brief].join(' '),
+        webSearch,
+      ),
+  );
   const list = $('#web-list');
   if (!list) return;
   const subset = (key) =>
     entries.filter((item) => (key === 'all' ? item.status !== 'archived' : item.status === key));
-  const chosen = subset(webFilter);
+  const chosen = subset(webFilter).sort(
+    (a, b) => Number(b.status === 'new') - Number(a.status === 'new') || b.created - a.created,
+  );
   list.innerHTML = `<div class="st-filter">${Object.entries({ all: 'Open', ...webLabels })
     .map(
       ([key, label]) =>
@@ -336,12 +357,13 @@ function renderWebMessages() {
       .map(
         (
           m,
-        ) => `<button class="st-enquiry" type="button" data-act="web-message" data-id="${m.id}"><span><small>${esc(stewardDate(m.created))} · ${projectLabel(m.type)}</small>
+        ) => `<button class="st-enquiry" type="button" data-act="web-message" data-id="${m.id}" data-status="${m.status}"><span><small>${esc(stewardDate(m.created))} · ${projectLabel(m.type)} · ${esc(m.reference)}</small>
     <strong>${esc(m.name)}${m.business ? ' · ' + esc(m.business) : ''}</strong>
     <span>${esc(m.brief)}</span></span><b>${webLabels[m.status]}</b>${icon('next', 16)}</button>`,
       )
       .join('') ||
-    `<div class="empty"><h3>${webFilter === 'all' ? 'No open enquiries' : 'No ' + webLabels[webFilter].toLowerCase() + ' enquiries'}</h3><p>Visitors can reach you from the website link in the salon footer.</p></div>`
+    `<div class="empty" role="status"><h3>${webSearch.trim() ? 'No matching enquiries' : webFilter === 'all' ? 'No open enquiries' : 'No ' + webLabels[webFilter].toLowerCase() + ' enquiries'}</h3>
+    <p>${webSearch.trim() ? 'Try another search or filter.' : 'New website briefs will appear here when visitors select Send enquiry.'}</p></div>`
   }`;
 }
 async function updateWeb(body, noticeText) {
@@ -362,17 +384,32 @@ async function updateWeb(body, noticeText) {
   }
   toast(noticeText);
 }
+function replySuggestions(item) {
+  const hello = 'Hi ' + item.name.trim().split(/\s+/)[0] + ', it’s Steward. ';
+  const project = item.business ? ' for ' + item.business : '';
+  const question = {
+    shop: 'How many products will you start with, and how should customers pay?',
+    booking: 'What services and appointment times should people be able to book?',
+    business: 'Which services would you like to feature first?',
+    portfolio: 'Which projects or photos would you like to showcase?',
+    custom: 'What’s the most important thing visitors should be able to do on your site?',
+  }[item.type];
+  return {
+    'First reply': hello + 'Thanks for getting in touch about your website' + project + '. ' + question,
+    'Plan a call':
+      hello + 'I’ve read your website brief' + project + '. What day and time would work for a short call?',
+    'Follow up':
+      hello +
+      'I’m following up on your website' +
+      project +
+      '. Are you still interested, or has anything changed since you sent the brief?',
+  };
+}
 function openWebMessage(id) {
   const item = board.web.messages.find((m) => m.id === id);
   if (!item) return toast('Refresh to see the latest enquiries.');
-  const link = whatsLink(
-    item.phone,
-    'Hi ' +
-      item.name +
-      ', this is Steward. Thanks for your website enquiry' +
-      (item.business ? ' for ' + item.business : '') +
-      '. Is this a good time to discuss your project?',
-  );
+  const suggestions = replySuggestions(item);
+  const initial = item.status === 'contacted' ? 'Follow up' : 'First reply';
   openModal(
     'compact st-inquiry-card',
     `${closeButton()}<p class="eyebrow">Website enquiry · ${esc(item.reference)}</p>
@@ -381,11 +418,48 @@ function openWebMessage(id) {
     <dl class="visit-facts"><div><dt>Website</dt><dd>${projectLabel(item.type)}</dd></div>${item.business ? `<div><dt>Business</dt><dd>${esc(item.business)}</dd></div>` : ''}<div><dt>Timing</dt><dd>${esc(item.timing)}</dd></div>
     <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div></dl>
     <p class="st-readout">${esc(item.brief)}</p>
-    <div class="buttons">${external(link, icon('whatsapp', 18) + ' Reply on WhatsApp', 'btn small')}
+    <div class="st-reply">
+      <div class="between"><strong>${icon('spark', 17)} Reply assistant</strong>
+        <select id="web-suggestion" aria-label="Choose a reply">${options(Object.keys(suggestions), initial)}</select>
+      </div>
+      <label class="field">Your message<textarea rows="4" maxlength="1000" id="web-reply">${esc(suggestions[initial])}</textarea></label>
+      <div class="buttons">
+        <a class="btn small" id="web-whatsapp" target="_blank" rel="noopener noreferrer">${icon('whatsapp', 18)} Reply on WhatsApp</a>
+        <button type="button" class="link" id="copy-web-reply">${icon('copy', 16)} Copy</button>
+      </div>
+      <p class="hint">Edit the draft, open WhatsApp and tap Send. Make sure you are using Steward’s WhatsApp account.</p>
+    </div>
+    <div class="buttons">
       ${item.status === 'new' ? `<button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="contacted">${icon('check', 16)} Mark contacted</button>` : ''}
       <button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="${item.status === 'archived' ? 'new' : 'archived'}">${item.status === 'archived' ? 'Reopen' : 'Archive'}</button></div>
-    <p class="hint">Reply from the WhatsApp account you want the client to see.${item.status === 'new' ? ' Mark contacted after you send your reply.' : ''}</p>`,
+    ${item.status === 'new' ? '<p class="hint">After you send your reply, choose Mark contacted.</p>' : ''}`,
   );
+  const field = $('#web-reply'),
+    select = $('#web-suggestion');
+  const link = $('#web-whatsapp'),
+    copy = $('#copy-web-reply');
+  const drafts = { ...suggestions };
+  let selectedReply = initial;
+  const updateDraft = () => {
+    drafts[selectedReply] = field.value;
+    const text = field.value.trim();
+    copy.disabled = !text;
+    if (text) {
+      link.href = whatsLink(item.phone, text);
+      link.removeAttribute('aria-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+    }
+  };
+  field.oninput = updateDraft;
+  select.onchange = () => {
+    selectedReply = select.value;
+    field.value = drafts[selectedReply];
+    updateDraft();
+  };
+  copy.onclick = () => copyText(field.value.trim());
+  updateDraft();
 }
 Object.assign(actionMap, {
   'web-filter': (el) => {

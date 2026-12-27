@@ -80,6 +80,10 @@ async function navigate(first = false) {
     openAccount();
     return;
   }
+  if (!portable && hash.startsWith('#request/')) {
+    await openGuestThread(hash.slice(9));
+    return;
+  }
   if (hash.startsWith('#visit/')) {
     await viewReceipt(hash.slice(7));
     return;

@@ -4,7 +4,7 @@ let booking,
 let receiptData;
 function startBooking(serviceId = '', lookId = '', choices = {}) {
   const s = serviceFor(serviceId);
-  const account = activeView === 'visitor' && member;
+  const account = activeView === 'visitor' && !choices.guest && member;
   const visit = ['studio', 'home'].includes(choices.kind) && site.studio[choices.kind] ? choices.kind : '';
   if (activeView === 'visitor') eventCount('booking');
   booking = {
@@ -22,8 +22,15 @@ function startBooking(serviceId = '', lookId = '', choices = {}) {
           phone: choices.quoteRequest?.phone ?? account.profile.phone,
           county: choices.quoteRequest?.county ?? account.profile.county,
         }
-      : {},
+      : choices.guest
+        ? {
+            name: choices.quoteRequest.name,
+            phone: choices.quoteRequest.phone,
+            county: choices.quoteRequest.county,
+          }
+        : {},
     member: !!account,
+    guest: choices.guest,
     design: choices.design,
     quoted: choices.quoteRequest,
     image: '',
@@ -111,6 +118,14 @@ function bookingDetails() {
     s = currentService();
   return `<form id="client-details">
     ${portable ? '<p class="warning">Local preview. Use sample details only. This booking stays in this browser.</p>' : ''}
+    ${
+      !portable && !b.member && !b.quoted && activeView === 'visitor'
+        ? `<div class="guest-option">
+        <span>Booking as a guest<small>Sign in only if you want to save your details.</small></span>
+        <button type="button" class="link" data-act="booking-account">${icon('user', 16)} Sign in or create account</button>
+       </div>`
+        : ''
+    }
     <div class="fields">
       <label class="field full">Full name<input name="name" autocomplete="name" required maxlength="90" placeholder="Your name" value="${esc(d.name)}"></label>
       <label class="field full">WhatsApp number<input name="phone" autocomplete="tel" type="tel" required maxlength="28" inputmode="tel" placeholder="+231" value="${esc(d.phone)}"><small>Use a local Liberian number or include your country code.</small></label>
@@ -286,6 +301,26 @@ function storeDetails() {
   const form = $('#client-details');
   if (form) booking.details = { ...Object.fromEntries(new FormData(form)) };
 }
+function saveBookingAccount() {
+  const b = booking;
+  const form = $('#client-details');
+  if (!form || form.hasAttribute('aria-busy') || $('button[type="submit"]', form).disabled) return;
+  storeDetails();
+  const resume = () => {
+    if (booking !== b || activeView !== 'visitor') return;
+    if (member) {
+      b.member = true;
+      for (const key of ['name', 'phone', 'email', 'county']) b.details[key] ||= member.profile[key];
+    }
+    renderBooking();
+  };
+  signIn('login', resume, 'Save your visit to My account. Your appointment choices will stay here.', {
+    name: b.details.name,
+    email: b.details.email,
+    back: resume,
+  });
+}
+actionMap['booking-account'] = saveBookingAccount;
 async function submitBooking(data, form) {
   const b = booking;
   storeDetails();
@@ -306,17 +341,29 @@ async function submitBooking(data, form) {
     image: b.image,
     requestId: b.quoted?.id,
     requestVersion: b.quoted?.version,
+    guestRequestKey: b.guest?.key,
   };
   try {
     const receipt = await request('/book', payload);
     if (booking !== b) return;
+    if (b.guest) history.replaceState(null, '', receiptURL(b.key));
     showReceipt({ ...receipt, accessKey: b.key, reviewAccess: b.member || payload.rememberGuest });
     if (b.member) syncMember().catch(() => {});
   } catch (err) {
+    if (err.status === 401 && b.member && !b.quoted) {
+      b.member = false;
+      renderBooking('Your session ended. Sign in again to save this visit or continue as a guest.');
+      return;
+    }
     if (err.status !== 409) throw err;
     site = await request('/site');
     renderSiteContent();
     b.revision = site.revision;
+    if (b.guest) {
+      await openGuestThread(b.guest.key);
+      toast(err.message);
+      return;
+    }
     if (b.member) await syncMember();
     if (
       b.quoted &&
@@ -499,7 +546,7 @@ Object.assign(actionMap, {
     renderBooking();
   },
   'change-service': () => {
-    if (booking.quoted) return requestDetail(booking.quoted.id, false);
+    if (booking.quoted) return requestDetail(booking.quoted.id, false, booking.guest);
     if (booking.design) return loadDesign(booking.design);
     storeDetails();
     booking.step = 1;
@@ -554,7 +601,7 @@ Object.assign(actionMap, {
       return;
     }
     let message = '';
-    if (activeView === 'visitor' && !portable && !b.member && !b.detailsOpened) {
+    if (activeView === 'visitor' && !portable && !b.member && !b.guest && !b.detailsOpened) {
       el.disabled = true;
       const label = el.innerHTML;
       b.checkingAccount = true;

@@ -14,6 +14,7 @@ import { defaultDesign } from '../shared/designs.mjs';
 import { visitOrigin } from '../server/insights.mjs';
 import { searchPhrase } from '../shared/search.mjs';
 import { newStudio } from '../shared/defaults.mjs';
+import { fingerprint, freshToken } from '../server/identity.mjs';
 import { clientPhoto } from '../server/customers.mjs';
 const key = () => randomBytes(16).toString('hex');
 const profile = {
@@ -85,6 +86,14 @@ async function launch(t) {
   app.auth = async (fields = profile) => {
     const first = await app.call(fields ? 'account/register' : 'login', fields || { password: app.password });
     assert.equal(first.status, 200);
+    if (fields) {
+      assert.deepEqual(first.data, { signedIn: true, role: 'customer' });
+      assert.match(first.cookieHeader, /^studio_client=.+;.*HttpOnly/);
+      return {
+        token: first.cookie,
+        call: async (path, body) => app.call(path, body, first.cookie),
+      };
+    }
     assert.ok(!first.cookie);
     const auth = new TOTP({ secret: first.data.setup.secret });
     const code = () => auth.generate({ timestamp: app.now });
@@ -183,22 +192,26 @@ test('Version-one settings migrate once, keeping prices, branding and bookings i
   await f.start();
   assert.equal(f.store.cfg().revision, cfg.revision);
 });
-test('2FA gates both roles, consumes codes once and survives a restart. Backup codes permit a new device.', async (t) => {
+test('Owner 2FA gates the dashboard, consumes codes once and survives a restart. Backup codes permit a new device.', async (t) => {
   const f = await launch(t);
   const owner = await f.auth(null),
     alice = await f.auth();
   const data = JSON.stringify(f.store.records('accounts')) + JSON.stringify(f.store.records('owner'));
-  for (const secret of [owner.secret, alice.secret, alice.backup[0], profile.password])
-    assert.ok(!data.includes(secret));
+  for (const secret of [owner.secret, owner.backup[0], profile.password]) assert.ok(!data.includes(secret));
   assert.equal((await alice.call('admin/dashboard')).status, 401);
   assert.equal((await owner.call('account/home')).data.signedIn, false);
   assert.equal((await f.call('account/register', profile)).status, 409);
   assert.equal((await f.call('account/login', { ...profile, password: 'wrong' })).status, 401);
-  const second = await f.call('account/login', profile);
+  const login = await f.call('account/login', profile);
+  assert.deepEqual(login.data, { signedIn: true, role: 'customer' });
+  assert.ok(login.cookie && login.cookie !== alice.token);
+  assert.equal((await f.call('admin/dashboard', undefined, login.cookie)).status, 401);
+  assert.equal(f.store.records('challenge').length, 0);
+  const second = await f.call('login', { password: f.password });
   assert.ok(!second.cookie && !second.data.setup);
-  assert.equal((await f.verify(second.data, alice.code())).status, 401);
+  assert.equal((await f.verify(second.data, owner.code())).status, 401);
   f.advance();
-  const both = await Promise.all([f.verify(second.data, alice.code()), f.verify(second.data, alice.code())]);
+  const both = await Promise.all([f.verify(second.data, owner.code()), f.verify(second.data, owner.code())]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 401]);
   const challenge = (await f.call('login', { password: f.password })).data;
   assert.ok(!challenge.setup);
@@ -214,21 +227,17 @@ test('2FA gates both roles, consumes codes once and survives a restart. Backup c
   const next = (await f.call('login', { password: f.password })).data;
   assert.equal((await f.verify(next, owner.backup[0])).status, 401);
   assert.equal((await f.verify(next, newOtp.generate({ timestamp: f.now }))).status, 200);
-  const later = (await f.call('account/login', profile)).data;
-  assert.equal((await f.verify(later, alice.backup[0])).status, 200);
-  const reuse = (await f.call('account/login', profile)).data;
-  assert.equal((await f.verify(reuse, alice.backup[0])).status, 401);
-  assert.equal((await f.verify(reuse, alice.code())).status, 200);
+  assert.ok((await f.call('account/login', profile)).cookie);
 });
 test('Expired challenges and exhausted verification attempts do not establish sessions', async (t) => {
   const f = await launch(t);
-  const step = (await f.call('account/register', profile)).data;
+  const step = (await f.call('login', { password: f.password })).data;
   for (let i = 0; i < 6; i++) assert.equal((await f.verify(step, 'INVALID')).status, 401);
   assert.equal(
     (await f.verify(step, new TOTP({ secret: step.setup.secret }).generate({ timestamp: f.now }))).status,
     401,
   );
-  const fresh = (await f.call('account/register', profile)).data;
+  const fresh = (await f.call('login', { password: f.password })).data;
   f.now += 610000;
   assert.equal(
     (await f.verify(fresh, new TOTP({ secret: fresh.setup.secret }).generate({ timestamp: f.now }))).status,
@@ -236,27 +245,122 @@ test('Expired challenges and exhausted verification attempts do not establish se
   );
   assert.equal(f.store.records('accounts').length, 0);
 });
-test('Account recovery needs both backup and fresh authenticator, and signs out old sessions', async (t) => {
+test('Optional recovery keys require the password to issue and can only reset once', async (t) => {
   const f = await launch(t),
     a = await f.auth();
   const next = key();
-  f.advance();
-  const reset = { email: profile.email, password: next, code: a.code(), backup: a.backup[0] };
-  assert.equal((await f.call('account/reset', { ...reset, backup: 'wrong' })).status, 401);
+  assert.equal((await a.call('account/home')).data.hasRecovery, false);
+  assert.equal((await f.call('account/recovery', { current: profile.password })).status, 401);
+  assert.equal((await a.call('account/recovery', { current: 'incorrect' })).status, 400);
+  const create = async () => (await a.call('account/recovery', { current: profile.password })).data.key;
+  const first = await create();
+  const recovery = await create();
+  assert.ok(recovery && recovery !== first);
+  assert.ok(!JSON.stringify(f.store.records('accounts')).includes(recovery));
+  assert.equal((await a.call('account/home')).data.hasRecovery, true);
+  const reset = { email: profile.email, password: next, recovery };
+  assert.equal((await f.call('account/reset', { ...reset, recovery: first })).status, 401);
+  assert.equal((await f.call('account/reset', { ...reset, recovery: undefined })).status, 401);
   assert.equal((await f.call('account/reset', reset)).status, 200);
+  assert.equal((await f.call('account/reset', reset)).status, 401);
   assert.equal((await a.call('account/home')).data.signedIn, false);
   assert.equal((await f.call('account/login', profile)).status, 401);
-  f.advance();
-  const step = await f.call('account/login', { ...profile, password: next });
-  const verified = await f.verify(step.data, a.code());
-  assert.ok(verified.cookie);
-  const changed = await f.call('account/password', { current: next, password: key() }, verified.cookie);
+  const login = await f.call('account/login', { ...profile, password: next });
+  assert.ok(login.cookie);
+  const changed = await f.call('account/password', { current: next, password: key() }, login.cookie);
   assert.ok(changed.cookie);
-  assert.equal((await f.call('account/home', undefined, verified.cookie)).data.signedIn, false);
+  assert.equal((await f.call('account/home', undefined, login.cookie)).data.signedIn, false);
   await f.call('account/logout', {}, changed.cookie);
   assert.equal((await f.call('account/home', undefined, changed.cookie)).data.signedIn, false);
 });
+test('Existing customer keeps saved looks and can retire a prior pairing without affecting owner access', async (t) => {
+  const f = await launch(t),
+    owner = await f.auth(null),
+    a = await f.auth();
+  const [old] = f.store.records('accounts');
+  const recovery = 'A1B2C3-ABC123-DEF456';
+  old.factor = { sealed: 'previous', backup: [fingerprint(old.id + ':' + recovery.replaceAll('-', ''))] };
+  old.saved = ['pearl'];
+  f.store.put('accounts', old.id, old);
+  const challenge = freshToken();
+  f.store.put('challenge', fingerprint(challenge), {
+    role: 'customer',
+    subject: old.id,
+    attempts: 0,
+    expires: f.now + 60000,
+  });
+  assert.equal((await f.verify({ challenge }, recovery)).status, 401);
+  assert.equal((await a.call('account/home')).data.hasRecovery, true);
+  const login = await f.call('account/login', {
+    email: profile.email.toUpperCase(),
+    password: profile.password,
+  });
+  assert.ok(login.cookie && !login.data.challenge);
+  assert.deepEqual((await f.call('account/home', undefined, login.cookie)).data.saved, ['pearl']);
+  assert.equal(f.store.records('accounts')[0].factor, undefined);
+  assert.equal(
+    (await f.call('account/reset', { email: profile.email, recovery, password: key() })).status,
+    200,
+  );
+  assert.equal((await owner.call('admin/dashboard')).status, 200);
+});
 
+test('Guests can privately request, reply, book and review without any account', async (t) => {
+  const f = await launch(t),
+    owner = await f.auth(null);
+  const req = {
+    key: key(),
+    name: profile.name,
+    phone: profile.phone,
+    serviceId: 'art',
+    note: 'Gold accents',
+    image: jpeg,
+  };
+  assert.equal((await f.call('guest/request', { ...req, phone: '' })).status, 400);
+  const sent = await f.call('guest/request', req);
+  assert.equal(sent.status, 200);
+  assert.ok(sent.data.guest && sent.data.hasPhoto && !sent.data.photo && !sent.cookie);
+  const id = sent.data.id;
+  assert.equal((await f.call('guest/request', req)).data.id, id);
+  assert.equal((await f.call('guest/thread', { key: key() })).status, 404);
+  const [saved] = f.store.records('requests');
+  assert.ok(!JSON.stringify(saved).includes(req.key));
+  assert.equal((await owner.call('inspiration/' + saved.photo)).status, 200);
+  const question = { id, version: 1, action: 'question', message: 'Which finger?' };
+  assert.equal((await owner.call('admin/reply', question)).status, 200);
+  const answer = { id, key: req.key, version: 2, action: 'message', message: 'Ring finger' };
+  assert.equal((await f.call('guest/reply', { ...answer, key: key() })).status, 404);
+  assert.equal((await f.call('guest/reply', answer)).data.status, 'new');
+  assert.equal(
+    (await owner.call('admin/reply', { id, version: 3, action: 'quote', amount: 950, serviceId: 'art' }))
+      .status,
+    200,
+  );
+  const quote = (await f.call('guest/thread', { key: req.key })).data;
+  assert.equal(quote.quote.amount, 950);
+  const input = booking({
+    member: false,
+    requestId: id,
+    requestVersion: 4,
+    guestRequestKey: req.key,
+    rememberGuest: true,
+    price: 1,
+  });
+  assert.equal((await f.call('book', { ...input, guestRequestKey: key() })).status, 404);
+  assert.equal((await f.call('book', { ...input, member: true })).status, 400);
+  const booked = await f.call('book', input);
+  assert.equal(booked.status, 201);
+  assert.equal(booked.data.price, 950);
+  assert.match(booked.cookie, /^studio_guest_reviews=/);
+  assert.equal((await f.call('book', { ...input, key: key() })).status, 409);
+  assert.equal((await f.call('guest/thread', { key: req.key })).data.status, 'booked');
+  assert.equal(
+    (await owner.call('admin/visit', { id: booked.data.id, action: 'complete', version: 1 })).status,
+    200,
+  );
+  assert.ok((await f.call('confirmation', { key: input.key })).data.reviewKey);
+  assert.equal(f.store.records('accounts').length, 0);
+});
 test('Only the correct client or owner can see references, quote once and request changes. Fees and payments are server-controlled.', async (t) => {
   const f = await launch(t),
     a = await f.auth(),

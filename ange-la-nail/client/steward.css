@@ -18,9 +18,7 @@ html.steward-page body {
 .st-links,
 .st-back,
 .st-primary,
-.st-chat,
 .st-by-wa,
-.st-whatsapp,
 .st-overview button,
 .st-basebar a,
 .st-overline,
@@ -212,9 +210,7 @@ html.steward-page body {
   display: none;
 }
 .st-primary,
-.st-chat,
 .st-by-wa,
-.st-whatsapp,
 .st-example-link {
   border-radius: 100px;
   min-height: 52px;
@@ -231,22 +227,17 @@ html.steward-page body {
   padding: 15px 24px;
   gap: 22px;
 }
-.st-chat {
-  color: #f2fff5;
-}
 .st-primary .i,
 .st-by-wa .i {
   flex: none;
 }
 .st-nav-work:hover,
 .st-back:hover,
-.st-chat:hover,
 .st-basebar a:hover {
   color: var(--soft-lime);
 }
 .st-primary:hover,
-.st-by-wa:hover,
-.st-whatsapp:hover {
+.st-by-wa:hover {
   transform: translateY(-2px);
 }
 .st-primary:disabled {
@@ -646,23 +637,11 @@ html.steward-page body {
   font-size: 14px;
 }
 .st-contact-direct {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   margin-top: 20px;
-  align-items: flex-start;
-  flex-direction: column;
 }
-.st-contact-direct a {
-  min-height: 44px;
-  font-weight: 620;
-}
-.st-contact-direct a.st-whatsapp {
-  justify-content: flex-start;
+.st-contact-direct a[href^='tel:'] {
   background: #dcecd9;
   color: var(--fir);
-  font-size: 14px;
-  padding: 13px 19px;
 }
 .st-message {
   min-width: 0;
@@ -988,8 +967,60 @@ dialog.st-case {
 #steward-contact .error-area {
   width: 100%;
 }
-.st-inbox {
+.st-owner {
   margin-top: 23px;
+}
+.quick-task.st-alert,
+.st-enquiry[data-status="new"] b {
+  color: #124737;
+  background: #daeede;
+}
+.st-inbox .search-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.st-reply {
+  padding: 18px;
+  margin: 18px 0;
+  background: #f2f6ef;
+  border: 1px solid #d7e2d2;
+  border-radius: 16px;
+}
+.st-reply .between {
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #174634;
+}
+.st-reply strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.st-reply select {
+  width: auto;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid #c4d5c1;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #174634;
+  background-color: var(--white);
+}
+.st-reply .field {
+  margin: 15px 0;
+}
+.st-reply .btn {
+  background: #165b42;
+  border-color: #165b42;
+  color: white;
+}
+.st-reply .btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.st-reply .btn[href]:hover {
+  background: #103f2e;
 }
 .st-inbox > p {
   margin: 12px 0 23px;
@@ -1255,11 +1286,9 @@ dialog.st-case {
     gap: 13px 17px;
     margin-top: 21px;
   }
-  .st-links a {
+  .st-links .st-primary {
     font-size: 14px;
     min-height: 47px;
-  }
-  .st-links .st-primary {
     padding: 13px 17px;
     gap: 12px;
   }

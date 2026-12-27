@@ -122,6 +122,10 @@
   letter-spacing: 0.05em;
   overflow-wrap: anywhere;
 }
+.manual-key > code:only-child {
+  padding-block: 15px;
+  user-select: all;
+}
 #verify-form input[name='code'] {
   text-align: center;
   font-size: 22px;

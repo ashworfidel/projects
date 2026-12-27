@@ -437,7 +437,7 @@ function renderInfo() {
     ],
     [
       'Can I bring a reference photo?',
-      'You can attach a photo to a booking or send it through your account to ask for a quote. Your reference stays private.',
+      'Attach a photo when booking or requesting a quote. Guests can follow their quote through a private link. An account is optional.',
     ],
     [
       'What happens after I book?',
