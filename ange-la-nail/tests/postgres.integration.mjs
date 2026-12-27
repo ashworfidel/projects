@@ -122,6 +122,7 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
   sqlite.saveConfig(cfg);
   sqlite.put('web-settings', 'contact', {
     phone: '+12025550112',
+    email: 'hello@example.test',
     facebook: 'https://www.facebook.com/WebExample',
     version: 12,
   });
@@ -141,6 +142,7 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
     assert.equal((await second.photoKeys()).size, 1);
     assert.deepEqual(await second.record('web-settings', 'contact'), {
       phone: '+12025550112',
+      email: 'hello@example.test',
       facebook: 'https://www.facebook.com/WebExample',
       version: 1,
     });
@@ -335,6 +337,7 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
             action: 'contact',
             version: 1,
             phone: '+12025550148',
+            email: 'studio+web@example.test',
             facebook: 'https://www.facebook.com/NewPage',
           },
           owner,
@@ -344,6 +347,7 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
     );
     assert.deepEqual((await b.call('/api/website-contact')).data, {
       phone: '+12025550148',
+      email: 'studio+web@example.test',
       facebook: 'https://www.facebook.com/NewPage',
     });
     const page = await b.call('/steward');
@@ -417,7 +421,11 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     });
     return url.href;
   };
-  const links = { phone: '+12025550143', facebook: 'https://www.facebook.com/StewardExample' };
+  const links = {
+    phone: '+12025550143',
+    email: 'steward+web@example.test',
+    facebook: 'https://www.facebook.com/StewardExample',
+  };
   let salon, web, a, b, offline;
   try {
     await initializeDatabase(salonOwner, { password: pass });
@@ -479,7 +487,7 @@ test('Separate salon and Steward projects use limited logins and never redirect 
       (
         await a.call(
           '/api/admin/website',
-          { action: 'contact', phone: '', facebook: '', version: 1 },
+          { action: 'contact', phone: '', email: '', facebook: '', version: 1 },
           auth.cookie,
         )
       ).status,

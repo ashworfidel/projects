@@ -639,9 +639,9 @@ html.steward-page body {
 .st-contact-direct {
   margin-top: 20px;
 }
-.st-contact-direct a[href^='tel:'] {
+.channel-icon.mail {
   background: #dcecd9;
-  color: var(--fir);
+  color: #0b312a;
 }
 .st-message {
   min-width: 0;

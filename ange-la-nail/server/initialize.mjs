@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { newStudio } from '../shared/defaults.mjs';
 import { passwordRecord } from './identity.mjs';
 import { check } from '../shared/calendar.mjs';
+import { parseWebContact } from '../shared/projects.mjs';
 
 export async function initializeDatabase(
   store,
@@ -24,10 +25,10 @@ export async function initializeDatabase(
       config,
       passwordRecord(password),
     ]);
-    if (webContact?.phone || webContact?.facebook) {
+    if (webContact?.phone || webContact?.facebook || webContact?.email) {
       await conn.query(
         "INSERT INTO nail_studio.records(bucket, id, owner, payload) VALUES('web-settings', 'contact', '', $1)",
-        [{ phone: webContact.phone || '', facebook: webContact.facebook || '', version: 1 }],
+        [{ ...parseWebContact(webContact), version: 1 }],
       );
     }
     for (const { id, content } of photos)
@@ -40,10 +41,12 @@ export async function initializeSteward(store, contact) {
     const prior = await conn.query("SELECT to_regnamespace('steward') AS existing");
     check(!prior.rows[0].existing, 'The steward schema already exists. No changes made.');
     await conn.query(readFileSync(new URL('../scripts/database/steward.sql', import.meta.url), 'utf8'));
-    if (contact?.phone || contact?.facebook) {
-      await conn.query('UPDATE steward.contact SET phone=$1, facebook=$2, version=1 WHERE id=1', [
-        contact.phone || '',
-        contact.facebook || '',
+    if (contact?.phone || contact?.facebook || contact?.email) {
+      const profile = parseWebContact(contact);
+      await conn.query('UPDATE steward.contact SET phone=$1, facebook=$2, email=$3, version=1 WHERE id=1', [
+        profile.phone,
+        profile.facebook,
+        profile.email,
       ]);
     }
   });

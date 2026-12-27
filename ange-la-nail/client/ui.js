@@ -134,20 +134,27 @@ const external = (url, content, classes = '') =>
   `<a class="${classes}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${content}</a>`;
 const whatsLink = (phone, text = '') =>
   'https://wa.me/' + phone.replace(/\D/g, '') + (text ? '?text=' + encodeURIComponent(text) : '');
-const contactChannels = [
-  ['phone', 'whatsapp', 'WhatsApp'],
-  ['facebook', 'facebook', 'Facebook'],
-  ['instagram', 'instagram', 'Instagram'],
-];
-function contactLinks(profile, message = '', preview = false) {
-  return contactChannels
-    .map(([field, shape, label]) => {
+const studioChannels = ['phone', 'facebook', 'instagram'];
+const stewardChannels = ['phone', 'email', 'facebook'];
+const contactChannels = {
+  phone: ['whatsapp', 'WhatsApp'],
+  email: ['mail', 'Email'],
+  facebook: ['facebook', 'Facebook'],
+  instagram: ['instagram', 'Instagram'],
+};
+function contactLinks(profile, message = '', preview = false, fields = studioChannels) {
+  return fields
+    .map((field) => {
+      const [shape, label] = contactChannels[field];
       if (preview && !(field in profile)) return '';
       const value = profile[field];
-      const url = field === 'phone' && value ? whatsLink(value, message) : value;
       const glyph = `<span class="channel-icon ${shape}">${icon(shape, shape === 'facebook' ? 23 : 25)}</span>`;
-      if (url)
+      if (value) {
+        if (field === 'email')
+          return `<a class="channel-link" href="mailto:${esc(value)}" aria-label="Email Steward" title="Email Steward">${glyph}</a>`;
+        const url = field === 'phone' ? whatsLink(value, message) : value;
         return `<a class="channel-link" href="${esc(url)}" aria-label="${label}" title="${label}" target="_blank" rel="noopener noreferrer">${glyph}</a>`;
+      }
       if (!preview) return '';
       return `<button type="button" class="channel-link missing" data-contact-field="${field}">${glyph}${value === null ? 'Check' : 'Add'} ${label}</button>`;
     })

@@ -7,7 +7,7 @@ The existing Vercel project is **ange-la-nail**. Its two Supabase databases are 
 1. Keep the Vercel **Root Directory** set to `ange-la-nail`. That folder contains both `package.json` and `vercel.json`. Other projects can live alongside it.
 2. The connected production branch is `main` on `ashworfidel/projects`. Check that the latest successful Vercel deployment matches the commit you intended to publish. Production data is unavailable to preview builds.
 3. On the final HTTPS site open `/admin`. The first hosted password is in `HOSTED-LOGIN.txt` in the original Mac’s private `.studio-data/hosting` folder. Enrol a new authenticator entry, save the backup codes privately, then change the password. Keep the private environment backup away from the repository.
-4. In **Settings** confirm prices, hours, public address and the salon’s WhatsApp and Facebook details. In **Steward’s inbox → Contact icons** set Steward’s WhatsApp and Facebook details. Verify both sets of links on a phone.
+4. In **Settings** confirm prices, hours, public address and the salon’s WhatsApp and Facebook details. In **Steward’s inbox → Contact icons** set Steward’s WhatsApp number, public email and optional Facebook page. Verify both sets of links on a phone.
 5. Check an online appointment and a website enquiry before sharing the public address. The Mac continues to use its own private test database. Later local changes do not sync with Supabase.
 
 | Where | Saved information |
@@ -56,6 +56,12 @@ Use a secret manager to supply the setup values shown in `.env.example`. Keep cr
 
 If the second connection is missing or unreachable, the dashboard shows an offline notice for website enquiries. Salon bookings stay available. The app never silently saves the brief to a different database. The optional `STEWARD_USE_SALON_DB=1` switch is only for older single-database installations.
 
+For an earlier installation with a separate Steward database, add the email field to that database before deploying the email icon update. The live setup and fresh installations already include it. Local SQLite and single-database installations need no schema change.
+
+```sql
+ALTER TABLE steward.contact ADD COLUMN IF NOT EXISTS email text NOT NULL DEFAULT '';
+```
+
 ## 3. Connect GitHub to Vercel
 
 For an existing Vercel project, open **Settings → Git** in that project and connect the repository there. Only create a new project if the site has none. Connect Git after verifying the private database and environment settings. Connecting a repository or pushing to it can trigger a deployment.
@@ -90,8 +96,8 @@ Keep database settings server-side. There is no need to set the initial owner pa
 
 ## Check website enquiries and review access
 
-- Open `/steward` through **Talk to Steward** in the footer. Use `/admin?tab=web` to sign in and set Steward’s WhatsApp number and Facebook page under **Contact icons**. The salon has its own contact settings at `/admin?tab=settings`. The configured links appear only on the corresponding page. **Send enquiry** records the brief in the project inbox even if the visitor never opens WhatsApp. The inbox is available to the authenticated owner. No WhatsApp API token is needed.
-- Submit a fictional brief and match its reference in **Steward’s inbox**. Confirm the owner can see and update its status. Review the WhatsApp draft without sending it. Clear the contact if direct calls and chat should stay hidden. Enquiries are visible for 180 days. Anyone with dashboard access can read them.
+- Open `/steward` through **Talk to Steward** in the footer. Use `/admin?tab=web` to sign in and set Steward’s WhatsApp number, public email and optional Facebook page under **Contact icons**. The salon has its own contact settings at `/admin?tab=settings`. The configured links appear only on the corresponding page. **Send enquiry** records the brief in the project inbox even if the visitor never opens WhatsApp. The inbox is available to the authenticated owner. No WhatsApp API token is needed.
+- Submit a fictional brief and match its reference in **Steward’s inbox**. Confirm the owner can see and update its status. Review the WhatsApp draft without sending it. Check that the WhatsApp and email icons appear beside the form only when configured. Clearing the corresponding field hides that icon. Enquiries are visible for 180 days. Anyone with dashboard access can read them.
 - Sign in as a test client and complete a sample appointment as owner. Verify **Leave a review** shows **Rate visit** on that account. Repeat with a guest who opted into remembering a visit. Remembered access depends on the same browser and host, and expires after 120 days. The private link still works on a second device.
 - Only publish client reviews with consent. A copied one-use link allows the recipient to submit the review. Keep it out of public pages, screenshots, logs and social posts.
 

@@ -1,5 +1,23 @@
-import { clean, validPhone } from './actions.mjs';
+import { clean, publicLink, validEmail, validPhone } from './actions.mjs';
 import { check } from './calendar.mjs';
+
+// A direct mail link must address one mailbox, with no headers or extra recipients.
+export function stewardEmail(value) {
+  const email = validEmail(value);
+  check(
+    !email ||
+      /^[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email),
+    'Enter one email address, like hello@example.com.',
+  );
+  return email;
+}
+export function parseWebContact(data, previous = {}) {
+  return {
+    phone: validPhone(data.phone ?? previous.phone, false),
+    email: stewardEmail(data.email ?? previous.email),
+    facebook: publicLink(data.facebook ?? previous.facebook, 'facebook'),
+  };
+}
 
 export const projectTypes = [
   ['booking', 'Booking website', 'Let people choose a service, find a time and book with you.', 'calendar'],

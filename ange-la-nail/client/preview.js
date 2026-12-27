@@ -49,8 +49,7 @@ function demoRequest(endpoint, input = {}) {
     case '/admin/website': {
       if (input.action === 'contact')
         web.profile = {
-          phone: validPhone(input.phone, false),
-          facebook: publicLink(input.facebook ?? web.profile.facebook, 'facebook'),
+          ...parseWebContact(input, web.profile),
           version: web.profile.version + 1,
         };
       else {

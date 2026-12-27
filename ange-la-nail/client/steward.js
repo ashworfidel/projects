@@ -5,8 +5,6 @@ Object.assign(iconPaths, {
   store:
     '<path d="M4 11v10h16V11M5 3h14l3 6a3.3 3.3 0 0 1-6.6 0 3.4 3.4 0 0 1-6.8 0A3.3 3.3 0 0 1 2 9Z"/><path d="M10 21v-6h4v6"/>',
   bag: '<path d="M4 7h16l1 14H3L4 7Zm4 3V6a4 4 0 0 1 8 0v4"/>',
-  phone:
-    '<path d="M7 2H4a2 2 0 0 0-2 2q0 7 5.5 12.5T20 22a2 2 0 0 0 2-2v-3l-5-2-2.5 2.5a20 20 0 0 1-8-8L9 7Z"/>',
   monitor: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3M8 21h8"/>',
 });
 const stewardHome = () => (portable ? '#steward' : '/steward');
@@ -15,8 +13,7 @@ const stewardMark = () =>
   `<span class="st-mark" aria-hidden="true">${icon('globe', 29)}</span><span>Steward<span class="st-dot">.</span></span>`;
 const stewardGreeting = () =>
   'Hi Steward, I saw the ' + site.studio.name + ' website. Could we discuss a website for my project?';
-let stewardNumber = '',
-  stewardFacebook = '',
+let stewardContact = {},
   receivedProject = null,
   caseNumber = 0,
   webSearch = '',
@@ -108,27 +105,25 @@ function renderSteward(profile) {
   projectForm();
   applyWebContact(profile);
 }
-function applyWebContact(profile) {
+function applyWebContact(profile = stewardContact) {
+  stewardContact = profile || {};
   const warning = $('#website-service-status');
-  if (warning) warning.hidden = !profile?.unavailable;
-  stewardNumber = profile?.phone || '';
-  stewardFacebook = profile?.facebook || '';
-  const channels = contactLinks({ phone: stewardNumber, facebook: stewardFacebook }, stewardGreeting());
-  $('[data-web-socials]').innerHTML = channels;
-  $('[data-web-chat]').innerHTML = channels;
-  const call = stewardNumber
-    ? `<a class="channel-link" href="tel:${esc(stewardNumber)}" aria-label="Call Steward" title="Call Steward">${icon('phone', 20)}</a>`
-    : '';
+  if (warning) warning.hidden = !stewardContact.unavailable;
+  const { phone, facebook } = stewardContact;
+  const social = contactLinks({ facebook });
+  $('[data-web-socials]').innerHTML = social;
+  $('[data-web-chat]').innerHTML = social;
+  const channels = contactLinks(stewardContact, stewardGreeting(), false, stewardChannels);
   $('[data-web-direct]').innerHTML = channels
-    ? `<div class="contact-channels st-contact-direct">${channels}${call}</div>`
+    ? `<div class="contact-channels st-contact-direct">${channels}</div>`
     : '';
   const quick = $('#steward-send-wa');
-  if (quick) quick.hidden = !stewardNumber;
+  if (quick) quick.hidden = !phone;
   const followup = $('[data-web-followup]');
   if (followup) {
     followup.innerHTML =
-      stewardNumber && receivedProject
-        ? `${external(whatsLink(stewardNumber, receivedProject), icon('whatsapp', 19) + ' Open WhatsApp', 'st-primary')}
+      phone && receivedProject
+        ? `${external(whatsLink(phone, receivedProject), icon('whatsapp', 19) + ' Open WhatsApp', 'st-primary')}
         <p>Your enquiry is saved. To send a copy on WhatsApp, open the draft and tap Send.</p>`
         : '';
   }
@@ -172,7 +167,7 @@ function projectForm() {
     $('.error-area', form).hidden = true;
   };
   $('#steward-send-wa').onclick = () => {
-    if (!stewardNumber || form.getAttribute('aria-busy') === 'true' || !form.reportValidity()) return;
+    if (!stewardContact.phone || form.getAttribute('aria-busy') === 'true' || !form.reportValidity()) return;
     try {
       const project = parseProject(Object.fromEntries(new FormData(form)));
       previewProjectMessage(project);
@@ -195,7 +190,7 @@ function projectForm() {
       <p>${portable ? 'This sample stays in your browser.' : 'Your brief is in Steward’s inbox. Look out for a reply on WhatsApp.'}</p><p class="st-receipt">Reference <b>${esc(response.reference)}</b></p>
       <div data-web-followup></div>
       <button class="st-by-wa" type="button" data-act="another-project">Start another enquiry ${icon('right', 17)}</button></div>`;
-      applyWebContact({ phone: stewardNumber, facebook: stewardFacebook });
+      applyWebContact();
       $('h3', body).focus();
     });
 }
@@ -240,7 +235,7 @@ Object.assign(actionMap, {
   },
   'another-project': () => {
     projectForm();
-    applyWebContact({ phone: stewardNumber, facebook: stewardFacebook });
+    applyWebContact();
     $('#steward-brief').scrollIntoView();
   },
   'st-project': () => {
@@ -282,34 +277,34 @@ function showWebInbox() {
     <p class="hint">${
       portable
         ? 'Preview messages are visible to anyone using this browser. Use sample details only.'
-        : 'Every submitted form stays here for 180 days, even if your number is hidden. Direct chats go to WhatsApp or Facebook. Open a brief to prepare a reply.'
+        : 'Submitted forms stay here for 180 days. Open a brief to prepare a reply. Direct messages go to WhatsApp, email or Facebook.'
     }</p>
     <label class="search-field">${icon('search', 17)}<input id="web-search" type="search" aria-label="Search website enquiries" maxlength="120" autocomplete="off" placeholder="Name, phone, project or reference" value="${esc(webSearch)}"></label>
     <div id="web-list"></div>
   </section>
   <section class="owner-card st-owner">
     <p class="eyebrow">Steward · Web design</p><h2>Contact icons</h2>
-    <p class="owner-sub">These icons open your own WhatsApp chat or Facebook page. Leave a field blank to hide the icon. The salon has separate contact settings.</p>
+    <p class="owner-sub">Your WhatsApp and email icons appear beside “Tell me about your idea”. Use a public email address. Leave a field blank to hide its icon. The salon has separate settings.</p>
     <form id="steward-contact">
       <label class="field">Steward’s WhatsApp number<input name="phone" maxlength="28" autocomplete="off" type="tel" value="${esc(profile.phone)}" placeholder="+231"></label>
+      <label class="field">Steward’s public email<input name="email" type="email" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(profile.email || '')}" placeholder="hello@example.com"></label>
       <label class="field">Steward’s Facebook page<input name="facebook" type="url" maxlength="250" autocomplete="off" value="${esc(profile.facebook || '')}" placeholder="https://www.facebook.com/…"></label>
       <button type="submit" class="btn small">Save contact ${icon('check', 17)}</button>${errorArea}
-      ${contactPreview}
+      ${contactPreview('Contact icon preview')}
     </form></section>`;
   $('#web-search').oninput = (event) => {
     webSearch = event.target.value;
     renderWebMessages();
   };
   const form = $('#steward-contact');
-  previewContacts(form, stewardGreeting());
+  previewContacts(form, stewardGreeting(), stewardChannels);
   form.oninput = (event) => (event.target.dataset.dirty = 'yes');
   form.onsubmit = (e) =>
     submitTask(e, async (data) => {
-      const phone = validPhone(data.phone, false);
-      const facebook = publicLink(data.facebook, 'facebook');
+      const contact = parseWebContact(data);
       if (
         profile.phone &&
-        !phone &&
+        !contact.phone &&
         !(await ask(
           'Hide Steward’s number?',
           'Visitors will still be able to use the website enquiry form.',
@@ -318,10 +313,10 @@ function showWebInbox() {
       )
         return;
       await updateWeb(
-        { action: 'contact', version: profile.version, phone, facebook },
-        phone || facebook
+        { action: 'contact', version: profile.version, ...contact },
+        contact.phone || contact.facebook || contact.email
           ? 'Steward’s contact saved'
-          : profile.phone && !profile.facebook
+          : profile.phone && !profile.facebook && !profile.email
             ? 'Steward’s number is hidden'
             : 'Steward’s contact links are hidden',
       );
@@ -370,7 +365,7 @@ async function updateWeb(body, noticeText) {
   const form = $('#steward-contact');
   const next = await request('/admin/website', body);
   if (activeView !== 'owner') return;
-  // Keep pending changes to either contact when handling a project in the same view.
+  // Keep unsaved contact details when handling a project in the same view.
   const drafts = body.action === 'status' && form ? $$('input[data-dirty]', form) : [];
   applyBoard(next);
   if (form?.isConnected) {

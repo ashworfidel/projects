@@ -1,5 +1,5 @@
-import { clean, publicLink, validPhone } from '../shared/actions.mjs';
-import { parseProject } from '../shared/projects.mjs';
+import { clean } from '../shared/actions.mjs';
+import { parseProject, parseWebContact } from '../shared/projects.mjs';
 import { check } from '../shared/calendar.mjs';
 import { newId, fingerprint } from './identity.mjs';
 
@@ -8,7 +8,11 @@ export const websiteProfile = async (store) =>
   (await store.record('web-settings', 'contact')) || { phone: '', version: 0 };
 export async function publicWebsiteContact(store) {
   const contact = await websiteProfile(store);
-  return { phone: contact.phone, ...(contact.facebook ? { facebook: contact.facebook } : {}) };
+  return {
+    phone: contact.phone,
+    ...(contact.email ? { email: contact.email } : {}),
+    ...(contact.facebook ? { facebook: contact.facebook } : {}),
+  };
 }
 export async function websiteInbox(store, now) {
   const messages = (await store.records(bucket)).filter((m) => m.expires > now);
@@ -45,8 +49,7 @@ export async function editWebsite(tx, body, now) {
     const previous = await websiteProfile(tx);
     check(body.version === previous.version, 'Contact details changed. Refresh and try again.', 409);
     await tx.put('web-settings', 'contact', {
-      phone: validPhone(body.phone, false),
-      facebook: publicLink(body.facebook ?? previous.facebook, 'facebook'),
+      ...parseWebContact(body, previous),
       version: previous.version + 1,
     });
   } else {

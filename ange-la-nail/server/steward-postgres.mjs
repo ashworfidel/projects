@@ -14,7 +14,7 @@ function stewardQueries(db) {
   return {
     async record(bucket, id) {
       if (bucket === 'web-settings' && id === 'contact') {
-        const row = (await run('SELECT phone, facebook, version FROM steward.contact WHERE id = 1')).rows[0];
+        const row = (await run('SELECT phone, email, facebook, version FROM steward.contact WHERE id = 1')).rows[0];
         if (!row) throw new Error('Steward contact is missing.');
         return row;
       }
@@ -27,9 +27,10 @@ function stewardQueries(db) {
     },
     async put(bucket, id, entry) {
       if (bucket === 'web-settings' && id === 'contact') {
-        await run('UPDATE steward.contact SET phone=$1, facebook=$2, version=$3 WHERE id=1', [
+        await run('UPDATE steward.contact SET phone=$1, facebook=$2, email=$3, version=$4 WHERE id=1', [
           entry.phone,
           entry.facebook,
+          entry.email,
           entry.version,
         ]);
         return;

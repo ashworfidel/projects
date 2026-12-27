@@ -819,32 +819,34 @@ Object.assign(actionMap, {
 
 // All customer-facing studio identity and contact fields are managed here.
 // Test the exact destinations before publishing a contact. Blank or incomplete values focus their field.
-function previewContacts(form, message = '') {
+function previewContacts(form, message = '', fields = studioChannels) {
   const preview = $('.contact-preview .contact-channels', form);
   const refresh = () => {
     const profile = {};
-    for (const [field] of contactChannels) {
+    for (const field of fields) {
       const input = form.elements.namedItem(field);
       if (!input) continue;
       try {
-        profile[field] = field === 'phone' ? validPhone(input.value, false) : publicLink(input.value, field);
+        if (field === 'email') profile.email = stewardEmail(input.value);
+        else if (field === 'phone') profile.phone = validPhone(input.value, false);
+        else profile[field] = publicLink(input.value, field);
       } catch {
         profile[field] = null;
       }
     }
-    preview.innerHTML = contactLinks(profile, message, true);
+    preview.innerHTML = contactLinks(profile, message, true, fields);
   };
-  for (const [field] of contactChannels) form.elements.namedItem(field)?.addEventListener('input', refresh);
+  for (const field of fields) form.elements.namedItem(field)?.addEventListener('input', refresh);
   preview.addEventListener('click', (event) => {
     const button = event.target.closest('[data-contact-field]');
     if (button) form.elements.namedItem(button.dataset.contactField).focus();
   });
   refresh();
 }
-const contactPreview = `<div class="contact-preview">
-  <p>Footer preview</p>
+const contactPreview = (title = 'Footer preview') => `<div class="contact-preview">
+  <p>${esc(title)}</p>
   <div class="contact-channels"></div>
-  <small>Try a link in a new tab. Save your changes to show it on the website.</small>
+  <small>Try each icon. Save your changes to show it on the website.</small>
 </div>`;
 function showSettings() {
   const s = board.config.studio;
@@ -889,7 +891,7 @@ function showSettings() {
         <label class="field">Facebook page<input name="facebook" type="url" maxlength="250" value="${value('facebook')}" placeholder="https://www.facebook.com/…"></label>
         <label class="field full">Public website address<input name="siteUrl" type="url" maxlength="250" value="${value('siteUrl')}" placeholder="https://…"><small>Optional. Use your live domain for public sharing. Private booking and review links stay on the site that issued them. Saving a domain does not publish the site.</small></label>
       </div>
-      ${contactPreview}
+      ${contactPreview()}
     </section>
     <div class="save-row"><div class="buttons"><button class="btn" type="submit">Save settings ${icon('check', 17)}</button><button type="button" class="btn ghost" data-act="share">${icon('share', 17)} Share site</button></div>${errorArea}</div>
   </form>

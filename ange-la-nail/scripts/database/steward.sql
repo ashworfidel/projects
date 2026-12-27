@@ -4,6 +4,7 @@ REVOKE ALL ON SCHEMA steward FROM PUBLIC;
 CREATE TABLE steward.contact (
   id smallint PRIMARY KEY CHECK (id = 1),
   phone text NOT NULL DEFAULT '',
+  email text NOT NULL DEFAULT '',
   facebook text NOT NULL DEFAULT '',
   version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );

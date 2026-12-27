@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { check } from '../shared/calendar.mjs';
-import { publicLink, validPhone } from '../shared/actions.mjs';
+import { parseWebContact } from '../shared/projects.mjs';
 
 // Optional first launch from this computer. Never query clients, bookings, reviews, sessions or the local password.
 export function localMenu(directory) {
@@ -31,9 +31,7 @@ export function localMenu(directory) {
       .prepare("SELECT payload FROM records WHERE bucket='web-settings' AND id='contact'")
       .get();
     const profile = contact && JSON.parse(contact.payload);
-    const webContact = profile
-      ? { phone: validPhone(profile.phone, false), facebook: publicLink(profile.facebook, 'facebook') }
-      : null;
+    const webContact = profile ? parseWebContact(profile) : null;
     db.exec('COMMIT');
     return { config, photos, webContact };
   } finally {

@@ -813,6 +813,31 @@ test('Invalid contact details, empty descriptions, unsupported options and autom
   assert.equal((await f.call('website-enquiry', websiteBrief())).status, 201);
 });
 
+test('Steward can publish one email, preserve it on older clients and clear it without changing the salon', async (t) => {
+  const f = await launch(t),
+    owner = await f.auth(null);
+  const salon = (await f.call('site')).data.studio;
+  const email = 'hello+web@example.test';
+  const update = { action: 'contact', version: 0, email };
+  assert.equal((await f.call('admin/website', update)).status, 401);
+  for (const invalid of ['hello', 'mailto:hello@example.test', 'test@example.test?cc=other', 'a,b@example.test', 'a%0ab@example.test']) {
+    assert.equal((await owner.call('admin/website', { ...update, email: invalid })).status, 400);
+  }
+  const result = await owner.call('admin/website', update);
+  assert.equal(result.status, 200);
+  assert.equal(result.data.web.profile.email, email);
+  assert.deepEqual((await f.call('website-contact')).data, { phone: '', email });
+  assert.ok(!(await (await fetch(f.origin + '/')).text()).includes(email));
+  assert.ok((await (await fetch(f.origin + '/steward')).text()).includes(email));
+  const phone = '+231771234567';
+  assert.equal((await owner.call('admin/website', { action: 'contact', version: 1, phone })).status, 200);
+  assert.deepEqual((await f.call('website-contact')).data, { phone, email });
+  assert.equal((await owner.call('admin/website', { ...update, email: '', version: 2 })).status, 200);
+  assert.deepEqual((await f.call('website-contact')).data, { phone });
+  assert.deepEqual((await f.call('site')).data.studio, salon);
+  assert.equal((await f.call('website-enquiry', websiteBrief())).status, 201);
+});
+
 test('Steward’s Facebook link is separate from the salon, validates page URLs and can be cleared', async (t) => {
   const f = await launch(t),
     owner = await f.auth(null);
