@@ -96,7 +96,6 @@ html.steward-page body {
 .st-header,
 .st-basebar > .st-wrap,
 .st-overview,
-.st-owner-top,
 .st-caption {
   display: flex;
   align-items: center;
@@ -829,9 +828,6 @@ html.steward-page body {
 .st-basebar .st-return {
   max-width: 38%;
 }
-#steward-contact .contact-preview {
-  margin-top: 3px;
-}
 @media (max-width: 790px) {
   .st-basebar .st-wrap {
     gap: 16px 12px;
@@ -939,156 +935,6 @@ dialog.st-case {
 .st-controls .round:hover {
   background: var(--soft-lime);
   color: var(--fir);
-}
-.st-owner .eyebrow {
-  margin-bottom: 9px;
-  color: var(--wine);
-}
-.st-owner .owner-sub {
-  margin: 13px 0 19px;
-}
-.st-owner-top {
-  flex-wrap: wrap;
-  gap: 15px;
-}
-#steward-contact {
-  display: flex;
-  gap: 14px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-#steward-contact .field {
-  flex: 1 1 250px;
-  max-width: 390px;
-}
-#steward-contact .btn {
-  min-height: 48px;
-}
-#steward-contact .error-area {
-  width: 100%;
-}
-.st-owner {
-  margin-top: 23px;
-}
-.quick-task.st-alert,
-.st-enquiry[data-status="new"] b {
-  color: #124737;
-  background: #daeede;
-}
-.st-inbox .search-field {
-  width: 100%;
-  margin-bottom: 16px;
-}
-.st-reply {
-  padding: 18px;
-  margin: 18px 0;
-  background: #f2f6ef;
-  border: 1px solid #d7e2d2;
-  border-radius: 16px;
-}
-.st-reply .between {
-  flex-wrap: wrap;
-  gap: 10px;
-  color: #174634;
-}
-.st-reply strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.st-reply select {
-  width: auto;
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px 30px 8px 12px;
-  border: 1px solid #c4d5c1;
-  border-radius: 12px;
-  font-size: 14px;
-  color: #174634;
-  background-color: var(--white);
-}
-.st-reply .field {
-  margin: 15px 0;
-}
-.st-reply .btn {
-  background: #165b42;
-  border-color: #165b42;
-  color: white;
-}
-.st-reply .btn[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-.st-reply .btn[href]:hover {
-  background: #103f2e;
-}
-.st-inbox > p {
-  margin: 12px 0 23px;
-  max-width: 68ch;
-}
-.st-filter {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-.st-filter .link[aria-pressed='true'] {
-  background: var(--wine);
-  color: white;
-  border-color: var(--wine);
-}
-.st-enquiry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 4px;
-  text-align: left;
-  width: 100%;
-  border-top: 1px solid var(--rule);
-}
-.st-enquiry strong,
-.st-enquiry small,
-.st-enquiry span span {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.st-enquiry strong {
-  font-size: 17px;
-  margin: 4px 0;
-  font-weight: 630;
-}
-.st-enquiry small,
-.st-enquiry span span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.st-enquiry b {
-  font-weight: 550;
-  font-size: 13px;
-  background: var(--blush);
-  color: var(--wine);
-  padding: 7px 12px;
-  border-radius: 24px;
-}
-.st-enquiry:hover strong {
-  color: var(--wine);
-}
-.st-inquiry-card .st-readout {
-  background: var(--blush);
-}
-.st-inquiry-card h2,
-.st-inquiry-card dd {
-  overflow-wrap: anywhere;
-}
-.st-inquiry-card .buttons {
-  flex-wrap: wrap;
-}
-.st-inquiry-card .hint {
-  margin: 15px 0 0;
 }
 @keyframes st-rise {
   from {
@@ -1375,29 +1221,6 @@ dialog.st-case {
   }
   .st-show-visual {
     margin-top: 62px;
-  }
-  .st-owner-top .link,
-  #steward-contact .field,
-  #steward-contact .btn {
-    width: 100%;
-    max-width: none;
-  }
-  .st-enquiry {
-    gap: 8px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .st-enquiry > .i {
-    display: none;
-  }
-  .st-inbox .st-filter {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .st-filter .link {
-    font-size: 13px;
-    padding: 9px 5px;
-    min-width: 0;
   }
 }
 @media (max-width: 379px) {

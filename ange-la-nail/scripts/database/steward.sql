@@ -19,6 +19,7 @@ CREATE TABLE steward.enquiries (
   timing text NOT NULL,
   brief text NOT NULL CHECK (char_length(brief) BETWEEN 5 AND 1200),
   status text NOT NULL CHECK (status IN ('new', 'contacted', 'archived')),
+  tracking jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(tracking) = 'object'),
   version integer NOT NULL DEFAULT 1 CHECK (version >= 1),
   created_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL CHECK (expires_at > created_at)

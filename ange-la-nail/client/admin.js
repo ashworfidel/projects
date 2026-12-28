@@ -10,7 +10,7 @@ const ownerSections = [
   ['reviews', 'star', 'Reviews'],
   ['settings', 'settings', 'Settings'],
   ['guide', 'help', 'Studio guide'],
-  ['web', 'globe', 'Steward’s inbox'],
+  ['web', 'globe', 'Steward dashboard'],
 ];
 let ownerTab = 'appointments',
   visitFilter = 'Upcoming',
@@ -37,18 +37,17 @@ function requestedOwnerTab() {
 }
 function renderLogin(message = '') {
   if (activeView !== 'owner') return;
-  webSearch = '';
-  webFilter = 'all';
+  resetWebDashboard();
   const s = site.studio;
   const inbox = requestedOwnerTab() === 'web';
-  document.title = (inbox ? 'Steward’s inbox' : 'Studio login') + ' · ' + s.name;
-  $('#owner').innerHTML = `<main class="login-page">
-    <div class="login-art">${pic('bordeaux', '', 80)}</div>
+  document.title = (inbox ? 'Steward dashboard' : 'Studio login') + ' · ' + s.name;
+  $('#owner').innerHTML = `<main class="login-page ${inbox ? 'sd-login' : ''}">
+    <div class="login-art">${inbox ? '<div class="st-brand">' + stewardMark() + '</div>' : pic('bordeaux', '', 80)}</div>
     <div class="login-content">
-      <a href="${ownerHome()}" class="brand">${brand(s.name)}</a>
+      ${inbox ? `<a class="st-brand" href="${stewardHome()}">${stewardMark()}</a>` : `<a href="${ownerHome()}" class="brand">${brand(s.name)}</a>`}
       <form id="signin" class="stack">
-        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>inbox.</em>' : 'Welcome <em>back.</em>'}</h1></div>
-        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to read and reply to website enquiries.</p>' : ''}
+        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>dashboard.</em>' : 'Welcome <em>back.</em>'}</h1></div>
+        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to manage enquiries, replies and follow-ups.</p>' : ''}
         ${message ? `<p class="warning">${esc(message)}</p>` : ''}
         ${
           portable
@@ -65,7 +64,7 @@ function renderLogin(message = '') {
            ${['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '<p>On this Mac, open Start Studio.command to find your first password. After you change it, use the one you chose.</p>' : '<p>Use the owner password from your private website setup instructions. If you changed it, use the password you chose.</p>'}
            <p>Open your authenticator app to find a six-digit code. If you lose your phone, enter your password, choose Use a backup code and select Link a new phone.</p></details>`
         }
-        <a class="back-site" href="${ownerHome()}">${icon('left', 16)} Back to the website</a>
+        <a class="back-site" href="${inbox ? stewardHome() : ownerHome()}">${icon('left', 16)} Back to the website</a>
       </form>
     </div>
   </main>`;
@@ -88,6 +87,7 @@ function renderLogin(message = '') {
 }
 async function enterAdmin(ticket) {
   ownerTab = requestedOwnerTab();
+  resetWebDashboard();
   $('#owner').innerHTML = '<div class="loading">Opening the studio…</div>';
   try {
     const auth = await request('/session');
@@ -122,7 +122,8 @@ function renderOwner() {
       ownerTab === 'appointments' ? '/admin' : '/admin?tab=' + encodeURIComponent(ownerTab),
     );
   }
-  const newProjects = board.web?.messages?.filter((m) => m.status === 'new').length || 0;
+  if (ownerTab === 'web') return showWebInbox();
+  const newProjects = board.web?.messages?.filter(needsWebReply).length || 0;
   const questions = (board.requests || []).filter((r) => r.status === 'new').length;
   const pending = board.visits.filter((a) => a.review && !a.review.visible).length;
   document.title = section[2] + ' · ' + s.name;
@@ -149,7 +150,7 @@ function renderOwner() {
       ${
         ownerTab === 'appointments' && newProjects
           ? `<button class="quick-task st-alert" type="button" data-act="admin-tab" data-value="web" data-new-projects>
-             ${icon('globe', 20)}<span>${newProjects} new website ${newProjects === 1 ? 'enquiry' : 'enquiries'} for Steward</span>
+             ${icon('globe', 20)}<span>${newProjects} website ${newProjects === 1 ? 'enquiry needs' : 'enquiries need'} a reply from Steward</span>
              ${icon('next', 17)}</button>`
           : ''
       }
@@ -158,7 +159,6 @@ function renderOwner() {
   </div>`;
   ({
     guide: showOwnerGuide,
-    web: showWebInbox,
     appointments: showVisits,
     requests: showInbox,
     designer: showDesignerSettings,
@@ -350,17 +350,19 @@ function showModeration() {
     ${invites.length ? invites.map((v) => `<button class="result" data-act="visit" data-id="${v.id}" type="button"><span>${esc(v.name)}<small>${esc(v.service)} · ${dayLabel(v.day)}</small></span>${icon('next', 17)}</button>`).join('') : '<p class="hint">Completed visits without a review will appear here.</p>'}</div>`;
 }
 Object.assign(actionMap, {
-  'admin-tab': (el) => {
+  'admin-tab': async (el) => {
+    if (ownerTab === 'web' && !(await leaveWebSettings())) return;
     preserveToast();
     ownerTab = el.dataset.value;
     if (ownerTab === 'web') {
-      webSearch = '';
-      webFilter = el.hasAttribute('data-new-projects') ? 'new' : 'all';
+      resetWebDashboard('overview');
+      if (el.hasAttribute('data-new-projects')) Object.assign(webView, { page: 'inbox', filter: 'needs' });
     }
     renderOwner();
     window.scrollTo({ top: 0, behavior: 'instant' });
   },
   'refresh-owner': async () => {
+    if (ownerTab === 'web' && !(await leaveWebSettings())) return;
     await refreshOwner();
     toast('Dashboard refreshed');
   },
@@ -960,7 +962,7 @@ async function syncSchedule() {
     board &&
     activeView === 'owner' &&
     ['appointments', 'reviews', 'requests', 'insights', 'web'].includes(ownerTab) &&
-    !$('#steward-contact [data-dirty]') &&
+    !webSaving && !$('#steward-contact [data-dirty]') &&
     !document.hidden &&
     !modal.open &&
     !notice.open &&
@@ -993,6 +995,8 @@ async function syncSchedule() {
       if (added) toast('A new appointment was booked');
       else if (!prev.web?.unavailable && next.web?.messages.length > prev.web?.messages.length)
         toast('New website enquiry for Steward');
+      else if (next.web?.messages.some((m) => m.tracking?.pending && prev.web?.messages.find((old) => old.id === m.id)?.tracking?.lastResponse !== m.tracking.lastResponse))
+        toast('New client response for Steward');
       else if (
         next.requests?.some(
           (r) => r.status === 'new' && prev.requests?.find((v) => v.id === r.id)?.version !== r.version,

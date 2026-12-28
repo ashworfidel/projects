@@ -7230,7 +7230,6 @@ html.steward-page body {
 .st-header,
 .st-basebar > .st-wrap,
 .st-overview,
-.st-owner-top,
 .st-caption {
   display: flex;
   align-items: center;
@@ -7963,9 +7962,6 @@ html.steward-page body {
 .st-basebar .st-return {
   max-width: 38%;
 }
-#steward-contact .contact-preview {
-  margin-top: 3px;
-}
 @media (max-width: 790px) {
   .st-basebar .st-wrap {
     gap: 16px 12px;
@@ -8073,156 +8069,6 @@ dialog.st-case {
 .st-controls .round:hover {
   background: var(--soft-lime);
   color: var(--fir);
-}
-.st-owner .eyebrow {
-  margin-bottom: 9px;
-  color: var(--wine);
-}
-.st-owner .owner-sub {
-  margin: 13px 0 19px;
-}
-.st-owner-top {
-  flex-wrap: wrap;
-  gap: 15px;
-}
-#steward-contact {
-  display: flex;
-  gap: 14px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-#steward-contact .field {
-  flex: 1 1 250px;
-  max-width: 390px;
-}
-#steward-contact .btn {
-  min-height: 48px;
-}
-#steward-contact .error-area {
-  width: 100%;
-}
-.st-owner {
-  margin-top: 23px;
-}
-.quick-task.st-alert,
-.st-enquiry[data-status="new"] b {
-  color: #124737;
-  background: #daeede;
-}
-.st-inbox .search-field {
-  width: 100%;
-  margin-bottom: 16px;
-}
-.st-reply {
-  padding: 18px;
-  margin: 18px 0;
-  background: #f2f6ef;
-  border: 1px solid #d7e2d2;
-  border-radius: 16px;
-}
-.st-reply .between {
-  flex-wrap: wrap;
-  gap: 10px;
-  color: #174634;
-}
-.st-reply strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.st-reply select {
-  width: auto;
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px 30px 8px 12px;
-  border: 1px solid #c4d5c1;
-  border-radius: 12px;
-  font-size: 14px;
-  color: #174634;
-  background-color: var(--white);
-}
-.st-reply .field {
-  margin: 15px 0;
-}
-.st-reply .btn {
-  background: #165b42;
-  border-color: #165b42;
-  color: white;
-}
-.st-reply .btn[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-.st-reply .btn[href]:hover {
-  background: #103f2e;
-}
-.st-inbox > p {
-  margin: 12px 0 23px;
-  max-width: 68ch;
-}
-.st-filter {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-.st-filter .link[aria-pressed='true'] {
-  background: var(--wine);
-  color: white;
-  border-color: var(--wine);
-}
-.st-enquiry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 4px;
-  text-align: left;
-  width: 100%;
-  border-top: 1px solid var(--rule);
-}
-.st-enquiry strong,
-.st-enquiry small,
-.st-enquiry span span {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.st-enquiry strong {
-  font-size: 17px;
-  margin: 4px 0;
-  font-weight: 630;
-}
-.st-enquiry small,
-.st-enquiry span span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.st-enquiry b {
-  font-weight: 550;
-  font-size: 13px;
-  background: var(--blush);
-  color: var(--wine);
-  padding: 7px 12px;
-  border-radius: 24px;
-}
-.st-enquiry:hover strong {
-  color: var(--wine);
-}
-.st-inquiry-card .st-readout {
-  background: var(--blush);
-}
-.st-inquiry-card h2,
-.st-inquiry-card dd {
-  overflow-wrap: anywhere;
-}
-.st-inquiry-card .buttons {
-  flex-wrap: wrap;
-}
-.st-inquiry-card .hint {
-  margin: 15px 0 0;
 }
 @keyframes st-rise {
   from {
@@ -8510,29 +8356,6 @@ dialog.st-case {
   .st-show-visual {
     margin-top: 62px;
   }
-  .st-owner-top .link,
-  #steward-contact .field,
-  #steward-contact .btn {
-    width: 100%;
-    max-width: none;
-  }
-  .st-enquiry {
-    gap: 8px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .st-enquiry > .i {
-    display: none;
-  }
-  .st-inbox .st-filter {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .st-filter .link {
-    font-size: 13px;
-    padding: 9px 5px;
-    min-width: 0;
-  }
 }
 @media (max-width: 379px) {
   .st-back {
@@ -8561,6 +8384,1417 @@ dialog.st-case {
   }
   .st-overview strong {
     font-size: 13px;
+  }
+}
+
+/* Steward’s workspace has its own palette and uses the common owner forms. */
+.sd-login,
+.sd-shell,
+.sd-dialog,
+.sd-response {
+  --wine: #125242;
+  --deep: #0b352d;
+  --ink: #183b32;
+  --paper: #fbfcf8;
+  --white: #fff;
+  --blush: #e9f2e8;
+  --pale: #e4efe7;
+  --rule: #dce5df;
+  --muted: #556c63;
+  --soft-lime: #d8fa99;
+  --line: #e7ece7;
+  --accent: #146952;
+  --pad: clamp(18px, 1.85vw, 28px);
+  color: var(--ink);
+  accent-color: var(--wine);
+  font-family: var(--sans);
+}
+:is(.sd-shell, .sd-dialog, .sd-login, .sd-response) :focus-visible {
+  outline-color: var(--accent);
+}
+:is(.sd-shell, .sd-dialog, .sd-login, .sd-response) .field :is(input, textarea, select),
+.sd-topline select,
+.sd-between select,
+.sd-linkline input {
+  color: var(--ink);
+  border: 1px solid #cbd8cf;
+  border-radius: 10px;
+  background: white;
+  min-height: 46px;
+  font-size: 15px;
+  padding: 11px 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  max-width: 100%;
+}
+:is(.sd-shell, .sd-dialog, .sd-login, .sd-response) ::placeholder {
+  color: #6a7973;
+}
+.sd-login .login-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 70% 95%, #25624f 0%, #0b382e 52%, #092c27 100%);
+}
+.sd-login .login-art::before,
+.sd-login .login-art::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 110%;
+  aspect-ratio: 1;
+  border: 1px solid #e2fbc427;
+  border-radius: 50%;
+  transform: translate(32%, 40%);
+  box-shadow:
+    0 0 0 54px #d8fa9906,
+    0 0 0 116px #d8fa9907,
+    0 0 0 190px #d8fa9905;
+}
+.sd-login .login-art::after {
+  transform: translate(-43%, -48%);
+}
+.sd-login .login-art .st-brand {
+  font-size: clamp(48px, 6.5vw, 114px);
+  gap: 0.24em;
+}
+.sd-login .login-art .st-mark .i {
+  width: 1em;
+  height: 1em;
+}
+.sd-login .login-content .st-brand {
+  display: none;
+}
+.sd-login .login-content h1 {
+  font: 650 clamp(42px, 4.2vw, 70px)/1.04 var(--sans);
+  letter-spacing: -0.06em;
+}
+.sd-login .login-content h1 em {
+  font: italic 500 1.13em/1 var(--serif);
+}
+.sd-login .login-content .btn {
+  background: var(--deep);
+  color: white;
+}
+.sd-login .login-content #signin {
+  gap: 20px;
+}
+.sd-login .back-site {
+  width: fit-content;
+}
+.sd-shell {
+  background: #f4f6f2;
+  display: grid;
+  grid-template-columns: clamp(226px, 18vw, 270px) minmax(0, 1fr);
+  align-items: start;
+  min-height: 100dvh;
+  font-size: 15px;
+}
+.sd-sidebar {
+  position: sticky;
+  top: 0;
+  background: #0b332c;
+  color: #f9fcf2;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 18px 22px;
+  overflow: auto;
+}
+.sd-sidebar :focus-visible {
+  outline-color: var(--soft-lime);
+}
+.sd-brandline,
+.sd-sidebar button,
+.sd-sidefoot a,
+.sd-top,
+.sd-actions,
+.sd-button,
+.sd-inline,
+.sd-panel > header,
+.sd-stat-label,
+.sd-stat-footer,
+.sd-topline,
+.sd-listhead,
+.sd-between,
+.sd-tags,
+.sd-end,
+.sd-footnote,
+.sd-explain summary,
+.sd-include,
+.sd-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sd-brandline {
+  padding: 3px 12px 38px;
+}
+.sd-sidebar .st-brand {
+  font-size: 31px;
+  width: max-content;
+}
+.sd-side-caption,
+.sd-kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+}
+.sd-side-caption {
+  color: #a2beb3;
+  margin: 5px 16px 12px;
+}
+.sd-sidebar nav,
+.sd-sidefoot {
+  display: grid;
+  gap: 6px;
+}
+.sd-sidefoot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #ffffff24;
+}
+.sd-sidebar nav {
+  margin-bottom: 30px;
+}
+.sd-sidebar button,
+.sd-sidefoot a {
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 12px 15px;
+  gap: 13px;
+  min-height: 49px;
+  border-radius: 12px;
+  text-align: left;
+  color: #dbe9e1;
+  transition: background-color 0.18s ease;
+}
+.sd-sidebar button[aria-current] {
+  background: var(--soft-lime);
+  color: var(--deep);
+  font-weight: 650;
+}
+.sd-sidebar button b {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #315b4c;
+  font-size: 12px;
+  line-height: 1;
+  color: #ebffc2;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 3px 6px;
+}
+.sd-sidebar button[aria-current] b {
+  background: #b6df79;
+  color: var(--deep);
+}
+.sd-small-actions,
+.sd-short {
+  display: none;
+}
+.sd-main {
+  width: 100%;
+  max-width: 1500px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(28px, 3vw, 54px) clamp(25px, 3.6vw, 70px) 36px;
+}
+.sd-top,
+.sd-panel > header,
+.sd-stat-label,
+.sd-stat-footer,
+.sd-listhead,
+.sd-topline,
+.sd-between,
+.sd-end,
+.sd-explain summary {
+  justify-content: space-between;
+}
+.sd-top {
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.sd-date {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.sd-top h1,
+.sd-dialog h2 {
+  font: 650 clamp(36px, 3vw, 50px)/1.1 var(--sans);
+  color: var(--deep);
+  letter-spacing: -0.054em;
+  overflow-wrap: anywhere;
+}
+.sd-actions {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.sd-top .sd-actions {
+  justify-content: flex-end;
+}
+.sd-button,
+.sd-inline {
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.3;
+  border-radius: 100px;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+  max-width: 100%;
+  display: inline-flex;
+  min-height: 45px;
+  gap: 8px;
+  padding: 11px 19px;
+  background: var(--deep);
+  border: 1px solid transparent;
+  color: white;
+}
+.sd-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sd-outline,
+.sd-top .round {
+  color: var(--ink);
+  background: white;
+  border: 1px solid #d3dfd6;
+}
+.sd-top .round {
+  width: 45px;
+  height: 45px;
+}
+.sd-light {
+  background: #e0f1e3;
+  color: #104f3d;
+}
+.sd-inline {
+  background: #eff5ef;
+  color: var(--wine);
+  font-size: 13px;
+  padding: 8px 13px;
+  min-height: 35px;
+  gap: 6px;
+}
+.sd-shell .warning {
+  margin-bottom: 18px;
+}
+.sd-footnote {
+  color: var(--muted);
+  font-size: 13px;
+  justify-content: center;
+  margin-top: 32px;
+}
+.sd-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(11px, 1.3vw, 23px);
+  margin-bottom: clamp(18px, 2vw, 32px);
+}
+.sd-metric,
+.sd-panel {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  min-width: 0;
+  box-shadow: 0 2px 4px #0c312804;
+}
+.sd-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  text-align: left;
+  padding: clamp(17px, 1.67vw, 27px);
+}
+button.sd-metric {
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.sd-stat-label,
+.sd-stat-footer {
+  width: 100%;
+  gap: 5px;
+}
+.sd-stat-label {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sd-stat-label .i {
+  color: #547468;
+}
+.sd-metric strong {
+  font-size: clamp(34px, 3vw, 48px);
+  line-height: 1.13;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sd-charts + .sd-explain {
+  color: var(--wine);
+}
+.sd-metrics:has(div.sd-metric) .sd-metric strong {
+  font-size: clamp(24px, 2.4vw, 38px);
+}
+.sd-stat-footer {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: auto;
+}
+.sd-focus {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: white;
+}
+.sd-focus .sd-stat-label .i,
+.sd-focus strong {
+  color: var(--soft-lime);
+}
+.sd-focus .sd-stat-footer {
+  color: #def0e2;
+}
+.sd-columns,
+.sd-col,
+.sd-charts {
+  display: grid;
+  gap: clamp(18px, 1.8vw, 28px);
+  min-width: 0;
+}
+.sd-columns {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+}
+.sd-charts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sd-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sd-panel > header {
+  padding: 18px var(--pad);
+  min-height: 77px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.sd-panel h2 {
+  font: 650 clamp(18px, 1.45vw, 22px)/1.22 var(--sans);
+  letter-spacing: -0.036em;
+  color: var(--ink);
+}
+.sd-panel > header .sd-inline {
+  flex: none;
+}
+.sd-empty {
+  text-align: center;
+  padding: 32px 16px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+}
+.sd-empty > .i {
+  color: #2c765b;
+  padding: 10px;
+  width: 45px;
+  height: 45px;
+  background: #ecf5e6;
+  border-radius: 50%;
+  margin-bottom: 4px;
+}
+.sd-empty strong {
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+.sd-empty p,
+.sd-value p,
+.sd-form > p:not(.error-area),
+.sd-explain p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.sd-empty p {
+  max-width: 34ch;
+}
+.sd-empty button {
+  margin-top: 6px;
+}
+.sd-row,
+.sd-activity,
+.sd-reminder {
+  width: 100%;
+  padding: 19px var(--pad);
+  text-align: left;
+  display: grid;
+  align-items: center;
+  gap: 7px 13px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  transition: background 0.15s ease;
+}
+.sd-row:last-child,
+.sd-activity:last-child,
+.sd-reminder:last-child {
+  border-radius: 0 0 19px 19px;
+}
+.sd-row + .sd-row,
+.sd-activity + .sd-activity,
+.sd-reminder + .sd-reminder {
+  border-top: 1px solid var(--line);
+}
+.sd-row .i-next,
+.sd-reminder .i-next,
+.sd-panel header > .i {
+  color: #638074;
+}
+.sd-avatar,
+.sd-calendar {
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+  border-radius: 50%;
+  background: #e4f0ed;
+  color: #115843;
+  width: 43px;
+  height: 43px;
+  font-size: 14px;
+  align-self: start;
+}
+.sd-avatar[data-type='shop'] {
+  background: #f8ead9;
+  color: #774725;
+}
+.sd-avatar[data-type='business'] {
+  background: #efeafa;
+  color: #65488b;
+}
+.sd-avatar[data-type='portfolio'] {
+  background: #fce8ec;
+  color: #984166;
+}
+.sd-person,
+.sd-activity > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.sd-person > *,
+.sd-activity > span > * {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sd-person strong,
+.sd-activity strong {
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  font-size: 15px;
+}
+.sd-person > span,
+.sd-row-side small,
+.sd-row-more,
+.sd-when,
+.sd-activity :is(small, time),
+.sd-history time,
+.sd-end {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sd-person .sd-excerpt {
+  color: #42594f;
+  font-size: 14px;
+}
+.sd-row-side {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+}
+.sd-row-more {
+  grid-column: 2/4;
+  grid-row: 2;
+  display: flex;
+  gap: 6px 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.sd-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sd-due.is-due,
+.is-late .sd-when {
+  color: #aa3e28;
+  font-weight: 600;
+}
+.sd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font: 600 12px/1.45 var(--sans);
+  border-radius: 40px;
+  background: #f1f2f1;
+  color: #52645b;
+}
+.sd-badge[data-stage='new'] {
+  background: #eff9c8;
+  color: #40631c;
+}
+.sd-badge[data-stage='contacted'] {
+  background: #e6f0ff;
+  color: #265684;
+}
+.sd-badge[data-stage='quoted'] {
+  background: #eeeafe;
+  color: #5e4898;
+}
+.sd-badge[data-stage='response'] {
+  background: #ffedd4;
+  color: #8c480d;
+}
+.sd-badge[data-stage='won'] {
+  background: #d9f3e3;
+  color: #116146;
+}
+.sd-activity {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 14px;
+  column-gap: 12px;
+}
+.sd-activity > span {
+  gap: 0;
+  position: relative;
+  padding-left: 19px;
+}
+.sd-activity > span::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: #47866e;
+  border-radius: 50%;
+}
+.sd-activity strong {
+  font-size: 14px;
+}
+.sd-calendar {
+  border-radius: 12px;
+  font-size: 19px;
+  line-height: 1;
+  width: 48px;
+  height: 53px;
+  padding: 6px 0;
+  align-self: center;
+}
+.sd-calendar small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.is-late .sd-calendar {
+  background: #ffede5;
+  color: #963927;
+}
+.sd-bars,
+.sd-value {
+  padding: var(--pad);
+  display: grid;
+  gap: 17px;
+}
+.sd-bars span {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sd-bars b {
+  font-weight: 600;
+}
+.sd-track {
+  margin-top: 7px;
+  background: #eef2ed;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 9px;
+}
+.sd-track i {
+  display: block;
+  background: #3d816b;
+  height: 100%;
+  border-radius: 9px;
+}
+.sd-bars > div:first-child i {
+  background: var(--wine);
+}
+.sd-value strong {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+/* Lists, client record and contact settings */
+.sd-topline {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sd-topline p,
+.sd-listhead {
+  font-size: 14px;
+  color: var(--muted);
+}
+.sd-explain {
+  margin-top: 20px;
+  padding: 14px var(--pad);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.sd-explain summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+}
+.sd-explain summary::-webkit-details-marker {
+  display: none;
+}
+.sd-explain[open] .i {
+  transform: rotate(180deg);
+}
+.sd-explain p {
+  margin-top: 12px;
+  max-width: 86ch;
+}
+.sd-search,
+.sd-form {
+  display: grid;
+  gap: 18px;
+  padding: var(--pad);
+  grid-template-columns: minmax(0, 1fr);
+}
+.sd-search .search-field {
+  border-color: #cbd8cf;
+  border-radius: 12px;
+}
+.sd-search .search-field input {
+  font-size: 15px;
+}
+.sd-listfilters,
+.sd-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sd-listfilters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sd-listfilters .field {
+  font-size: 13px;
+}
+.sd-listhead {
+  padding: 10px var(--pad);
+  min-height: 56px;
+  background: #f8faf7;
+  border-block: 1px solid var(--line);
+}
+.sd-more {
+  text-align: center;
+  padding: 0 15px 20px;
+}
+.sd-form > strong {
+  font-weight: 650;
+  margin-bottom: -12px;
+}
+.sd-form .contact-preview {
+  background: var(--deep);
+  color: white;
+}
+.sd-form .contact-preview small {
+  color: #d6eade;
+}
+.sd-shell .round,
+.sd-dialog .round {
+  color: var(--deep);
+}
+dialog.sd-dialog {
+  width: 660px;
+  padding: 34px 36px 26px;
+  background: var(--paper);
+}
+dialog.sd-dialog::backdrop {
+  background: #072b237d;
+}
+.sd-kicker {
+  color: var(--accent);
+  padding-right: 38px;
+  line-height: 1.7;
+  margin: 0 0 9px;
+  letter-spacing: 0.08em;
+}
+.sd-dialog h2 {
+  font-size: clamp(30px, 2.6vw, 40px);
+}
+.sd-tags {
+  margin-block: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sd-tags span:not(.sd-badge) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sd-summary {
+  padding: 15px 18px;
+  background: #edf2ec;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.sd-summary strong,
+.sd-summary span {
+  display: block;
+  line-height: 1.55;
+}
+.sd-summary strong,
+.sd-editor strong,
+.sd-history strong {
+  font-size: 15px;
+  font-weight: 620;
+}
+.sd-summary span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sd-summary p,
+.sd-history p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sd-summary p {
+  max-height: 170px;
+  overflow: auto;
+}
+.sd-incoming {
+  background: #fff1dd;
+  margin-top: 10px;
+  color: #733d10;
+}
+.sd-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0 18px;
+  padding: 5px;
+  border-radius: 13px;
+  background: #e9efe9;
+}
+.sd-tabs button {
+  flex: auto;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 6px;
+}
+.sd-tabs button[aria-pressed='true'] {
+  background: white;
+  color: var(--wine);
+  box-shadow: 0 1px 5px #11372714;
+  font-weight: 650;
+}
+.sd-editor {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#sd-new {
+  margin-top: 20px;
+}
+.sd-dialog .hint,
+.sd-response .hint {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.sd-between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sd-between strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--wine);
+}
+.sd-between select {
+  font-size: 14px;
+  min-height: 39px;
+  padding: 7px 11px;
+}
+.sd-linkbox {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 12px 15px;
+  background: white;
+}
+.sd-linkbox > .sd-inline {
+  justify-self: start;
+}
+.sd-linkline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.sd-linkline input {
+  min-width: 0;
+  flex: 1;
+  height: 40px;
+  font-size: 13px;
+}
+.sd-include {
+  font-size: 14px;
+  cursor: pointer;
+}
+.sd-include input {
+  width: 18px;
+  height: 18px;
+  margin-left: 0;
+}
+.sd-end {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.sd-history article {
+  position: relative;
+  padding: 2px 6px 22px 23px;
+}
+.sd-history article::before {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background: #549279;
+}
+.sd-history article[data-kind='received']::before {
+  background: #e39737;
+}
+.sd-history article[data-kind='note']::before {
+  background: #9676c3;
+}
+.sd-history article:not(:last-child)::after {
+  position: absolute;
+  inset: 21px auto -2px 4px;
+  content: '';
+  width: 1px;
+  background: var(--rule);
+}
+.sd-history article:last-child {
+  padding-bottom: 4px;
+}
+.sd-history .sd-badge {
+  margin-top: 7px;
+}
+.sd-history p {
+  margin-top: 4px;
+}
+.sd-dialog .toast,
+.sd-shell .toast {
+  background: var(--deep);
+}
+.st-alert.quick-task {
+  background: #e1f2e9;
+  color: #0d4939;
+}
+/* A private reply link never reveals any existing enquiry content. */
+.sd-response {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 4vw, 66px) 18px;
+  background: radial-gradient(ellipse at bottom left, #275e4c, #0b312a 65%);
+}
+.sd-response > div {
+  width: min(100%, 590px);
+  min-width: 0;
+}
+.sd-answer-card {
+  margin: 25px auto 16px;
+  background: var(--paper);
+  padding: clamp(23px, 3.8vw, 47px);
+  border-radius: 22px;
+  color: var(--ink);
+}
+.sd-answer-card h1 {
+  font: 650 clamp(35px, 4vw, 51px)/1.1 var(--sans);
+  letter-spacing: -0.055em;
+  margin: 12px 0 18px;
+}
+.sd-answer-card h1 em {
+  font: italic 550 1.1em/1 var(--serif);
+  color: var(--wine);
+}
+.sd-answer-card .st-overline {
+  color: var(--wine);
+}
+.sd-answer-card form {
+  margin-top: 16px;
+  gap: 20px;
+}
+.sd-answer-card fieldset {
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.sd-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sd-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  background: white;
+  border-radius: 11px;
+  border: 1px solid #c9d6cd;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.sd-choices input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.sd-choices label:has(:checked) {
+  background: #eaf8d0;
+  border-color: #32765b;
+}
+.sd-back {
+  min-height: 44px;
+  color: #ebffea;
+  width: fit-content;
+  font-size: 15px;
+}
+.sd-response .st-primary {
+  background: var(--deep);
+  color: white;
+}
+@media (hover: hover) {
+  .sd-sidebar button:not([aria-current]):hover,
+  .sd-sidefoot a:hover {
+    background: #204b42;
+    color: white;
+  }
+  .sd-button:hover,
+  .sd-response .st-primary:hover {
+    background: #20634e;
+  }
+  .sd-inline:hover,
+  .sd-button:is(.sd-light, .sd-outline):hover,
+  .sd-top .round:hover,
+  .sd-dialog .round:hover {
+    background: #deecdf;
+  }
+  button.sd-metric:hover {
+    border-color: #75a48c;
+    box-shadow: 0 6px 15px #073c2510;
+  }
+  :is(.sd-activity, .sd-row, .sd-reminder):hover {
+    background: #f8fbf5;
+  }
+  .sd-tabs button:not([aria-pressed='true']):hover {
+    background: #ffffff85;
+  }
+}
+@media (max-width: 1190px) {
+  .sd-columns {
+    grid-template-columns: minmax(0, 1.33fr) minmax(0, 1fr);
+  }
+  .sd-main {
+    padding-inline: 23px;
+  }
+  .sd-shell {
+    grid-template-columns: 211px minmax(0, 1fr);
+  }
+  .sd-sidebar {
+    padding-inline: 12px;
+  }
+  .sd-sidebar button {
+    padding-inline: 11px;
+    gap: 9px;
+  }
+  .sd-panel > header {
+    padding-block: 14px;
+    min-height: 68px;
+  }
+  .sd-metric {
+    padding: 16px 14px;
+    gap: 11px;
+  }
+  .sd-metric strong {
+    font-size: 32px;
+  }
+  .sd-stat-label,
+  .sd-stat-footer {
+    font-size: 13px;
+  }
+  .sd-reminder {
+    gap: 6px 10px;
+  }
+  .sd-reminder .i-next {
+    display: none;
+  }
+  .sd-reminder {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .sd-listfilters {
+    gap: 10px;
+  }
+}
+@media (max-width: 1020px) {
+  .sd-shell {
+    display: block;
+  }
+  .sd-sidebar {
+    position: static;
+    height: auto;
+    padding: 14px 20px 15px;
+    overflow: visible;
+  }
+  .sd-brandline {
+    padding: 0 0 12px 4px;
+    justify-content: space-between;
+  }
+  .sd-sidebar .st-brand {
+    font-size: 27px;
+  }
+  .sd-small-actions {
+    display: flex;
+    align-items: center;
+  }
+  .sd-sidebar .sd-small-actions button {
+    min-height: 42px;
+  }
+  .sd-sidebar nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 0;
+  }
+  .sd-sidebar nav button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 4px;
+    gap: 7px;
+  }
+  .sd-sidebar nav button b {
+    margin: 0;
+  }
+  .sd-side-caption,
+  .sd-sidefoot {
+    display: none;
+  }
+  .sd-top {
+    margin-bottom: 21px;
+  }
+}
+@media (max-width: 800px) {
+  .sd-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sd-long {
+    display: none;
+  }
+  .sd-short {
+    display: inline;
+  }
+  .sd-sidebar nav button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    padding: 9px 0;
+  }
+  .sd-sidebar nav button b {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 10px);
+    font-size: 10px;
+    min-height: 17px;
+    min-width: 17px;
+    padding: 3px 4px;
+  }
+  .sd-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sd-stat-label {
+    font-size: 14px;
+  }
+  .sd-top .sd-actions {
+    gap: 7px;
+  }
+  .sd-top .sd-button {
+    padding-inline: 14px;
+  }
+  .sd-listfilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .sd-main {
+    padding: 22px 15px 36px;
+  }
+  .sd-sidebar {
+    padding: 11px 11px 12px;
+  }
+  .sd-brandline {
+    padding: 0 0 9px 6px;
+  }
+  .sd-sidebar nav {
+    gap: 2px;
+  }
+  .sd-small-actions button span {
+    display: none;
+  }
+  .sd-sidebar .sd-small-actions button {
+    justify-content: center;
+    width: 44px;
+  }
+  .sd-sidebar nav button {
+    font-size: 11px;
+    min-height: 55px;
+    letter-spacing: -0.015em;
+    gap: 4px;
+  }
+  .sd-date {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .sd-top {
+    align-items: start;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 18px;
+  }
+  .sd-top .sd-actions {
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+  .sd-top .sd-button {
+    font-size: 13px;
+    flex: auto;
+    padding-inline: 10px;
+  }
+  .sd-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sd-metric strong {
+    font-size: 31px;
+  }
+  .sd-stat-label {
+    font-size: 13px;
+  }
+  .sd-stat-footer {
+    font-size: 12px;
+  }
+  .sd-metric {
+    gap: 8px;
+    border-radius: 15px;
+    padding: 15px 13px;
+  }
+  .sd-panel {
+    border-radius: 16px;
+  }
+  .sd-panel > header {
+    padding-block: 13px;
+    min-height: 62px;
+  }
+  .sd-panel h2 {
+    font-size: 18px;
+  }
+  .sd-footnote {
+    font-size: 12px;
+    align-items: start;
+    justify-content: start;
+    padding-inline: 6px;
+  }
+  .sd-footnote .i {
+    margin-top: 2px;
+  }
+  .sd-activity {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .sd-activity time {
+    padding-left: 19px;
+    font-size: 12px;
+  }
+  .sd-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .sd-row .i-next {
+    display: none;
+  }
+  .sd-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .sd-person > span,
+  .sd-person .sd-excerpt {
+    font-size: 13px;
+  }
+  .sd-row-more {
+    font-size: 11px;
+  }
+  .sd-badge {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .sd-shell {
+    --pad: 15px;
+  }
+  :is(.sd-shell, .sd-dialog, .sd-login, .sd-response) .field :is(input, textarea, select),
+  .sd-search .search-field input,
+  .sd-topline select,
+  .sd-between select,
+  .sd-linkline input {
+    font-size: 16px;
+    padding-inline: 10px;
+  }
+  .sd-search .search-field {
+    padding-left: 12px;
+    padding-right: 4px;
+    gap: 0;
+  }
+  dialog.sd-dialog {
+    padding: 28px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .sd-tabs {
+    gap: 2px;
+  }
+  .sd-tabs button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .sd-summary {
+    padding: 13px 14px;
+  }
+  .sd-dialog .sd-actions .sd-button {
+    font-size: 13px;
+    padding-inline: 14px;
+  }
+  .sd-dialog .sd-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sd-choices {
+    grid-template-columns: 1fr;
+  }
+  .sd-login .login-art {
+    min-height: 21svh;
+  }
+  .sd-login .login-content {
+    padding-block: 34px;
+    margin-inline: auto;
+    width: min(100%, 520px);
+  }
+  .sd-login .login-content #signin {
+    gap: 17px;
+  }
+}
+@media (max-width: 375px) {
+  .sd-shell {
+    --pad: 12px;
+  }
+  .sd-main {
+    padding-inline: 11px;
+  }
+  .sd-sidebar {
+    padding-inline: 6px;
+  }
+  .sd-sidebar nav button {
+    font-size: 10px;
+  }
+  .sd-top .sd-actions {
+    gap: 6px;
+  }
+  .sd-top .sd-button {
+    padding-inline: 7px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .sd-metrics {
+    gap: 8px;
+  }
+  .sd-metric {
+    padding: 13px 10px;
+  }
+  .sd-stat-label,
+  .sd-stat-footer {
+    font-size: 12px;
+  }
+  .sd-stat-label .i {
+    width: 16px;
+  }
+  .sd-stat-footer .i {
+    display: none;
+  }
+  .sd-inline {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .sd-panel h2 {
+    font-size: 16px;
+  }
+  .sd-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sd-row-more {
+    grid-column: 1/3;
+  }
+  .sd-avatar {
+    display: none;
+  }
+  dialog.sd-dialog {
+    padding-inline: 15px;
+  }
+  .sd-dialog .sd-actions .sd-button {
+    padding-inline: 9px;
+  }
+  .sd-tabs button {
+    font-size: 12px;
   }
 }
 </style>
@@ -9844,6 +11078,242 @@ function projectMessage(project) {
 }
 
 
+// shared/tracking.mjs
+// Shared by the hosted API, local studio and offline preview. Keep client briefs immutable.
+
+
+
+const projectStages = {
+  new: 'New',
+  contacted: 'Contacted',
+  quoted: 'Quoted',
+  won: 'Won',
+  closed: 'Closed',
+  archived: 'Archived',
+};
+const leadSources = ['WhatsApp', 'Email', 'Facebook', 'Instagram', 'Phone', 'Referral', 'Other'];
+const answerTypes = ['Interested', 'Request a call', 'Ask a question', 'Not now'];
+const enquiryLifetime = 180 * 86400000;
+const projectStage = (item) =>
+  item.status === 'archived' ? 'archived' : item.tracking?.stage || item.status;
+const activeProject = (item) => ['new', 'contacted', 'quoted'].includes(projectStage(item));
+const needsWebReply = (item) =>
+  activeProject(item) && (item.status === 'new' || item.tracking?.pending === true);
+const scheduledProject = (item) => activeProject(item) && !!item.tracking?.followUp;
+const projectDue = (item, today) => scheduledProject(item) && item.tracking.followUp <= today;
+const projectSource = (item) => item.tracking?.source || 'Website';
+function manualSource(source) {
+  check(leadSources.includes(source), 'Choose how the client contacted you.');
+  return source;
+}
+
+function recordHistory(info, event) {
+  info.events = [...(info.events || []), event];
+}
+function clearNextStep(info) {
+  delete info.followUp;
+  delete info.nextStep;
+  delete info.invite;
+  delete info.inviteUntil;
+  info.pending = false;
+}
+function setStage(item, stage, now, restoring = false) {
+  check(typeof stage === 'string' && Object.hasOwn(projectStages, stage), 'Choose a project stage.');
+  const t = item.tracking;
+  if (stage === 'archived') {
+    t.previous = projectStage(item);
+    item.status = 'archived';
+    delete t.invite;
+    delete t.inviteUntil;
+    return;
+  }
+  item.status = stage === 'new' ? 'new' : 'contacted';
+  if (['quoted', 'won', 'closed'].includes(stage)) t.stage = stage;
+  else delete t.stage;
+  if (stage === 'closed' || stage === 'won') clearNextStep(t);
+  if (stage === 'contacted' && !restoring) {
+    t.firstContact ||= now;
+    t.pending = false;
+  }
+}
+
+function logEntry(item, body, now, viaSite = false) {
+  const kind = viaSite ? 'received' : body.kind;
+  check(['sent', 'received', 'note'].includes(kind), 'Choose a type of update.');
+  const event = { at: now, kind, text: clean(body.text, 1200, 'Message', true) };
+  const t = item.tracking;
+  if (kind !== 'note') {
+    check(activeProject(item), 'Reopen this enquiry before logging a message.');
+    event.channel = viaSite ? 'Website' : manualSource(body.channel);
+    if (kind === 'sent') {
+      if (item.status === 'new') item.status = 'contacted';
+      t.firstContact ||= now;
+      t.pending = false;
+    } else {
+      if (viaSite || body.choice) {
+        check(answerTypes.includes(body.choice), 'Choose a response.');
+        event.choice = body.choice;
+      }
+      t.lastResponse = now;
+      t.pending = true;
+    }
+  }
+  recordHistory(t, event);
+}
+
+function savePlan(item, body, now) {
+  const t = item.tracking;
+  const before = projectStage(item);
+  const stage = body.stage;
+  check(stage !== 'archived' && Object.hasOwn(projectStages, stage), 'Choose a project stage.');
+  const changes = [];
+  if (before !== stage) {
+    setStage(item, stage, now);
+    changes.push('Stage · ' + projectStages[stage]);
+  }
+  const date = body.followUp || '';
+  const step = clean(body.nextStep, 180, 'Next step');
+  if (activeProject(item)) {
+    check(!date || validDay(date), 'Choose a valid follow-up date.');
+    if (date) {
+      const expires = item.expires || item.created + enquiryLifetime;
+      check(date < new Date(expires).toISOString().slice(0, 10), 'Choose a date before the enquiry expires.');
+    }
+    if ((t.followUp || '') !== date) changes.push(date ? 'Follow up · ' + date : 'Follow-up removed');
+    if ((t.nextStep || '') !== step) changes.push(step || 'Next step cleared');
+    t.followUp = date;
+    t.nextStep = step;
+  }
+  const amount = clean(body.quote, 14, 'Quote');
+  if (amount) {
+    check(
+      /^\d{1,10}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0,
+      'Enter a positive quote with up to two decimal places.',
+    );
+    check(['USD', 'LRD'].includes(body.currency), 'Choose USD or LRD.');
+    if (t.quote !== Number(amount) || t.currency !== body.currency)
+      changes.push('Quote · ' + body.currency + ' ' + Number(amount).toFixed(2));
+    t.quote = Number(amount);
+    t.currency = body.currency;
+  } else if (t.quote != null) {
+    changes.push('Quote cleared');
+    delete t.quote;
+    delete t.currency;
+  }
+  check(changes.length, 'There are no changes to save.');
+  recordHistory(t, { at: now, kind: 'update', text: changes.join(' · ') });
+}
+
+function changeProject(previous, body, now, inviteDigest = '') {
+  check(previous.version === body.version, 'This enquiry changed. Refresh it before saving.', 409);
+  const item = { ...previous, tracking: { ...previous.tracking }, version: previous.version + 1 };
+  const t = item.tracking;
+  if (body.action === 'status') {
+    check(['new', 'contacted', 'archived', 'restore'].includes(body.status), 'Choose an enquiry status.');
+    if (body.status === 'restore') check(item.status === 'archived', 'That enquiry is already open.');
+    const stage = body.status === 'restore' ? t.previous || 'new' : body.status;
+    check(
+      stage !== projectStage(item) || (stage === 'contacted' && t.pending),
+      'This status is already set.',
+    );
+    setStage(item, stage, now, body.status === 'restore');
+    if (stage !== 'archived') delete t.previous;
+    recordHistory(t, {
+      at: now,
+      kind: 'update',
+      text: (body.status === 'restore' ? 'Restored · ' : '') + projectStages[stage],
+    });
+    return item;
+  }
+  check(previous.status !== 'archived', 'Restore this enquiry before editing it.');
+  if (body.action === 'entry') logEntry(item, body, now);
+  else if (body.action === 'plan') savePlan(item, body, now);
+  else if (body.action === 'invite') {
+    check(activeProject(item) && inviteDigest, 'Reopen this enquiry before requesting a reply.');
+    t.invite = inviteDigest;
+    t.inviteUntil = Math.min(now + 14 * 86400000, item.expires || item.created + enquiryLifetime);
+  } else if (body.action === 'revoke') {
+    delete t.invite;
+    delete t.inviteUntil;
+  } else check(false, 'Choose a website enquiry action.');
+  return item;
+}
+
+// One-use, write-only response. Knowing a reference alone never grants access to a project.
+function acceptWebsiteResponse(previous, data, digest, now) {
+  const info = previous?.tracking;
+  check(
+    previous &&
+      activeProject(previous) &&
+      info?.invite &&
+      info.invite === digest &&
+      info.inviteUntil > now &&
+      (previous.expires || previous.created + enquiryLifetime) > now,
+    'This link has expired or was already used. Ask Steward for a new one.',
+    404,
+  );
+  const item = { ...previous, version: previous.version + 1, tracking: { ...info } };
+  delete item.tracking.invite;
+  delete item.tracking.inviteUntil;
+  logEntry(item, data, now, true);
+  return item;
+}
+
+function projectReport(records, today, zone, period = 0) {
+  const since = period ? plusDays(today, 1 - period) : '';
+  const rows = records.filter((m) => !since || clockAt(zone, m.created).day >= since);
+  const stages = {},
+    sources = {},
+    types = {},
+    timing = {},
+    answers = {},
+    values = {};
+  let replies = 0,
+    contacted = 0,
+    answered = 0,
+    won = 0,
+    replyMinutes = 0,
+    decisionCount = 0;
+  const increment = (group, key) => (group[key] = (group[key] || 0) + 1);
+  for (const row of rows) {
+    const t = row.tracking || {};
+    const stage = projectStage(row);
+    increment(stages, stage);
+    increment(sources, projectSource(row));
+    increment(types, row.type);
+    increment(timing, row.timing);
+    if (t.firstContact) {
+      replyMinutes += Math.max(0, t.firstContact - row.created) / 60000;
+      contacted++;
+    }
+    if (t.lastResponse) replies++;
+    if (t.firstContact && t.lastResponse >= t.firstContact) answered++;
+    for (const event of t.events || [])
+      if (event.kind === 'received' && event.choice) increment(answers, event.choice);
+    if (stage === 'won' || (stage === 'archived' && t.previous === 'won')) {
+      won++;
+      if (t.quote) values[t.currency] = (values[t.currency] || 0) + Math.round(t.quote * 100);
+    }
+    if (stage === 'closed' || (stage === 'archived' && t.previous === 'closed')) decisionCount++;
+  }
+  return {
+    rows,
+    stages,
+    sources,
+    types,
+    timing,
+    answers,
+    values,
+    replies,
+    contacted,
+    answered,
+    won,
+    closed: decisionCount,
+    averageMinutes: contacted ? Math.round(replyMinutes / contacted) : null,
+  };
+}
+
+
 // client/preview.js
 // This adapter exists only in the portable HTML preview. It never submits data to the real studio.
 const previewKey = 'nail-preview-v2';
@@ -9873,7 +11343,7 @@ function demoRequest(endpoint, input = {}) {
     previewMemory = demo;
   };
   const web = (demo.web ||= { profile: { phone: '', version: 0 }, messages: [] });
-  web.messages = web.messages.filter((m) => m.created + 180 * 86400000 > Date.now());
+  web.messages = web.messages.filter((m) => m.created + enquiryLifetime > Date.now());
   const board = () => ({ ...calendarBounds(demo.config), config: demo.config, visits, web });
   if (route.startsWith('/admin/')) check(demoSession, 'Open the preview dashboard.', 401);
   switch (route) {
@@ -9893,20 +11363,36 @@ function demoRequest(endpoint, input = {}) {
       persist();
       return { received: true, reference: item.reference };
     }
+    case '/website-response': {
+      const entry = web.messages.find((m) => m.reference === input.reference);
+      const updated = acceptWebsiteResponse(entry, input, input.token, Date.now());
+      Object.assign(entry, updated);
+      persist();
+      return { received: true };
+    }
     case '/admin/website': {
+      let result = {};
       if (input.action === 'contact')
         web.profile = {
           ...parseWebContact(input, web.profile),
           version: web.profile.version + 1,
         };
-      else {
+      else if (input.action === 'add') {
+        let entry = web.messages.find((m) => m.key === input.key);
+        if (!entry) {
+          entry = { ...parseProject(input), tracking: { source: manualSource(input.source) },
+            id, key: input.key, created: Date.now(), version: 1, reference: id.slice(0, 8).toUpperCase(), status: 'new' };
+          web.messages.unshift(entry);
+        }
+        result = { reference: entry.reference };
+      } else {
         const item = web.messages.find((m) => m.id === input.id);
         check(item, 'This message is no longer available.');
-        item.status = input.status;
-        item.version++;
+        if (input.action === 'invite') result.replyToken = randomKey() + randomKey().slice(0, 11);
+        Object.assign(item, changeProject(item, input, Date.now(), result.replyToken));
       }
       persist();
-      return board();
+      return { ...board(), ...result };
     }
     case '/site':
       return publicData(config, visits);
@@ -11937,7 +13423,7 @@ const ownerSections = [
   ['reviews', 'star', 'Reviews'],
   ['settings', 'settings', 'Settings'],
   ['guide', 'help', 'Studio guide'],
-  ['web', 'globe', 'Steward’s inbox'],
+  ['web', 'globe', 'Steward dashboard'],
 ];
 let ownerTab = 'appointments',
   visitFilter = 'Upcoming',
@@ -11964,18 +13450,17 @@ function requestedOwnerTab() {
 }
 function renderLogin(message = '') {
   if (activeView !== 'owner') return;
-  webSearch = '';
-  webFilter = 'all';
+  resetWebDashboard();
   const s = site.studio;
   const inbox = requestedOwnerTab() === 'web';
-  document.title = (inbox ? 'Steward’s inbox' : 'Studio login') + ' · ' + s.name;
-  $('#owner').innerHTML = `<main class="login-page">
-    <div class="login-art">${pic('bordeaux', '', 80)}</div>
+  document.title = (inbox ? 'Steward dashboard' : 'Studio login') + ' · ' + s.name;
+  $('#owner').innerHTML = `<main class="login-page ${inbox ? 'sd-login' : ''}">
+    <div class="login-art">${inbox ? '<div class="st-brand">' + stewardMark() + '</div>' : pic('bordeaux', '', 80)}</div>
     <div class="login-content">
-      <a href="${ownerHome()}" class="brand">${brand(s.name)}</a>
+      ${inbox ? `<a class="st-brand" href="${stewardHome()}">${stewardMark()}</a>` : `<a href="${ownerHome()}" class="brand">${brand(s.name)}</a>`}
       <form id="signin" class="stack">
-        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>inbox.</em>' : 'Welcome <em>back.</em>'}</h1></div>
-        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to read and reply to website enquiries.</p>' : ''}
+        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>dashboard.</em>' : 'Welcome <em>back.</em>'}</h1></div>
+        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to manage enquiries, replies and follow-ups.</p>' : ''}
         ${message ? `<p class="warning">${esc(message)}</p>` : ''}
         ${
           portable
@@ -11992,7 +13477,7 @@ function renderLogin(message = '') {
            ${['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '<p>On this Mac, open Start Studio.command to find your first password. After you change it, use the one you chose.</p>' : '<p>Use the owner password from your private website setup instructions. If you changed it, use the password you chose.</p>'}
            <p>Open your authenticator app to find a six-digit code. If you lose your phone, enter your password, choose Use a backup code and select Link a new phone.</p></details>`
         }
-        <a class="back-site" href="${ownerHome()}">${icon('left', 16)} Back to the website</a>
+        <a class="back-site" href="${inbox ? stewardHome() : ownerHome()}">${icon('left', 16)} Back to the website</a>
       </form>
     </div>
   </main>`;
@@ -12015,6 +13500,7 @@ function renderLogin(message = '') {
 }
 async function enterAdmin(ticket) {
   ownerTab = requestedOwnerTab();
+  resetWebDashboard();
   $('#owner').innerHTML = '<div class="loading">Opening the studio…</div>';
   try {
     const auth = await request('/session');
@@ -12049,7 +13535,8 @@ function renderOwner() {
       ownerTab === 'appointments' ? '/admin' : '/admin?tab=' + encodeURIComponent(ownerTab),
     );
   }
-  const newProjects = board.web?.messages?.filter((m) => m.status === 'new').length || 0;
+  if (ownerTab === 'web') return showWebInbox();
+  const newProjects = board.web?.messages?.filter(needsWebReply).length || 0;
   const questions = (board.requests || []).filter((r) => r.status === 'new').length;
   const pending = board.visits.filter((a) => a.review && !a.review.visible).length;
   document.title = section[2] + ' · ' + s.name;
@@ -12076,7 +13563,7 @@ function renderOwner() {
       ${
         ownerTab === 'appointments' && newProjects
           ? `<button class="quick-task st-alert" type="button" data-act="admin-tab" data-value="web" data-new-projects>
-             ${icon('globe', 20)}<span>${newProjects} new website ${newProjects === 1 ? 'enquiry' : 'enquiries'} for Steward</span>
+             ${icon('globe', 20)}<span>${newProjects} website ${newProjects === 1 ? 'enquiry needs' : 'enquiries need'} a reply from Steward</span>
              ${icon('next', 17)}</button>`
           : ''
       }
@@ -12085,7 +13572,6 @@ function renderOwner() {
   </div>`;
   ({
     guide: showOwnerGuide,
-    web: showWebInbox,
     appointments: showVisits,
     requests: showInbox,
     designer: showDesignerSettings,
@@ -12277,17 +13763,19 @@ function showModeration() {
     ${invites.length ? invites.map((v) => `<button class="result" data-act="visit" data-id="${v.id}" type="button"><span>${esc(v.name)}<small>${esc(v.service)} · ${dayLabel(v.day)}</small></span>${icon('next', 17)}</button>`).join('') : '<p class="hint">Completed visits without a review will appear here.</p>'}</div>`;
 }
 Object.assign(actionMap, {
-  'admin-tab': (el) => {
+  'admin-tab': async (el) => {
+    if (ownerTab === 'web' && !(await leaveWebSettings())) return;
     preserveToast();
     ownerTab = el.dataset.value;
     if (ownerTab === 'web') {
-      webSearch = '';
-      webFilter = el.hasAttribute('data-new-projects') ? 'new' : 'all';
+      resetWebDashboard('overview');
+      if (el.hasAttribute('data-new-projects')) Object.assign(webView, { page: 'inbox', filter: 'needs' });
     }
     renderOwner();
     window.scrollTo({ top: 0, behavior: 'instant' });
   },
   'refresh-owner': async () => {
+    if (ownerTab === 'web' && !(await leaveWebSettings())) return;
     await refreshOwner();
     toast('Dashboard refreshed');
   },
@@ -12887,7 +14375,7 @@ async function syncSchedule() {
     board &&
     activeView === 'owner' &&
     ['appointments', 'reviews', 'requests', 'insights', 'web'].includes(ownerTab) &&
-    !$('#steward-contact [data-dirty]') &&
+    !webSaving && !$('#steward-contact [data-dirty]') &&
     !document.hidden &&
     !modal.open &&
     !notice.open &&
@@ -12920,6 +14408,8 @@ async function syncSchedule() {
       if (added) toast('A new appointment was booked');
       else if (!prev.web?.unavailable && next.web?.messages.length > prev.web?.messages.length)
         toast('New website enquiry for Steward');
+      else if (next.web?.messages.some((m) => m.tracking?.pending && prev.web?.messages.find((old) => old.id === m.id)?.tracking?.lastResponse !== m.tracking.lastResponse))
+        toast('New client response for Steward');
       else if (
         next.requests?.some(
           (r) => r.status === 'new' && prev.requests?.find((v) => v.id === r.id)?.version !== r.version,
@@ -14192,7 +15682,7 @@ function privacyScreen() {
     portable
       ? ''
       : `<h3>Website enquiries</h3>
-    <p>Project briefs go to Steward’s separate inbox in the owner dashboard. The site administrator can read them for 180 days. Choosing WhatsApp opens a draft without saving an enquiry in that inbox.</p>
+    <p>Steward’s dashboard holds website requests, replies, follow-ups and notes for 180 days from the original enquiry. People with owner access can read them. A private reply link lets you send one response. Opening WhatsApp creates a draft. Steward can record details from a chat manually.</p>
     <h3>Optional analytics</h3>
     <p>With permission we count visits using a random browser ID, broad referral source, approximate location from hosting, designs opened or saved and recognised nail searches. We never ask for GPS. These counts are kept for up to 90 days, separate from booking and request records.</p>
     <p>You can change this choice here. Booking, rewards and design requests work either way. Counties and preferences you choose to share with the studio may be counted in the owner’s reports.</p>
@@ -14306,7 +15796,7 @@ function showOwnerGuide() {
     [
       'web',
       'Set up Steward’s website enquiries',
-      'Save Steward’s own WhatsApp number and Facebook page here. Open the project inbox to see saved briefs and reply to clients.',
+      'Open Steward’s dashboard. Choose Contact icons for WhatsApp, email and Facebook. Use Enquiries to read requests and plan replies.',
     ],
   ];
   $('#owner-view').innerHTML =
@@ -14687,9 +16177,7 @@ const stewardGreeting = () =>
   'Hi Steward, I saw the ' + site.studio.name + ' website. Could we discuss a website for my project?';
 let stewardContact = {},
   receivedProject = null,
-  caseNumber = 0,
-  webSearch = '',
-  webFilter = 'all';
+  caseNumber = 0;
 const examples = [
   [
     'A welcoming homepage',
@@ -14925,132 +16413,41 @@ modal.addEventListener('keydown', (e) => {
   }
 });
 
-const webLabels = { new: 'New', contacted: 'Contacted', archived: 'Archived' };
-const stewardDate = (timestamp) =>
-  new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: board.config.studio.timeZone,
-  }).format(timestamp);
-function showWebInbox() {
-  const web = board.web || { profile: { phone: '', version: 0 }, messages: [] },
-    profile = web.profile;
-  if (web.unavailable) {
-    $('#owner-view').innerHTML = `<div class="owner-card"><h2>Project inbox offline</h2>
-      <p class="owner-sub">We couldn’t connect to Steward’s database. Salon bookings are still available.</p>
-      <button type="button" class="btn small" data-act="refresh-owner">Try again ${icon('right', 17)}</button></div>`;
-    return;
-  }
-  $('#owner-view').innerHTML = `<section class="owner-card st-inbox">
-    <div class="st-owner-top"><h2>Website enquiries</h2>
-      <a href="${stewardHome()}" ${portable ? '' : 'target="_blank" rel="noopener"'} class="link">View page ${icon('upRight', 15)}</a>
-    </div>
-    <p class="hint">${
-      portable
-        ? 'Preview messages are visible to anyone using this browser. Use sample details only.'
-        : 'Submitted forms stay here for 180 days. Open a brief to prepare a reply. Direct messages go to WhatsApp, email or Facebook.'
-    }</p>
-    <label class="search-field">${icon('search', 17)}<input id="web-search" type="search" aria-label="Search website enquiries" maxlength="120" autocomplete="off" placeholder="Name, phone, project or reference" value="${esc(webSearch)}"></label>
-    <div id="web-list"></div>
-  </section>
-  <section class="owner-card st-owner">
-    <p class="eyebrow">Steward · Web design</p><h2>Contact icons</h2>
-    <p class="owner-sub">Your WhatsApp and email icons appear beside “Tell me about your idea”. Use a public email address. Leave a field blank to hide its icon. The salon has separate settings.</p>
-    <form id="steward-contact">
-      <label class="field">Steward’s WhatsApp number<input name="phone" maxlength="28" autocomplete="off" type="tel" value="${esc(profile.phone)}" placeholder="+231"></label>
-      <label class="field">Steward’s public email<input name="email" type="email" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(profile.email || '')}" placeholder="hello@example.com"></label>
-      <label class="field">Steward’s Facebook page<input name="facebook" type="url" maxlength="250" autocomplete="off" value="${esc(profile.facebook || '')}" placeholder="https://www.facebook.com/…"></label>
-      <button type="submit" class="btn small">Save contact ${icon('check', 17)}</button>${errorArea}
-      ${contactPreview('Contact icon preview')}
-    </form></section>`;
-  $('#web-search').oninput = (event) => {
-    webSearch = event.target.value;
-    renderWebMessages();
-  };
-  const form = $('#steward-contact');
-  previewContacts(form, stewardGreeting(), stewardChannels);
-  form.oninput = (event) => (event.target.dataset.dirty = 'yes');
-  form.onsubmit = (e) =>
-    submitTask(e, async (data) => {
-      const contact = parseWebContact(data);
-      if (
-        profile.phone &&
-        !contact.phone &&
-        !(await ask(
-          'Hide Steward’s number?',
-          'Visitors will still be able to use the website enquiry form.',
-          'Hide number',
-        ))
-      )
-        return;
-      await updateWeb(
-        { action: 'contact', version: profile.version, ...contact },
-        contact.phone || contact.facebook || contact.email
-          ? 'Steward’s contact saved'
-          : profile.phone && !profile.facebook && !profile.email
-            ? 'Steward’s number is hidden'
-            : 'Steward’s contact links are hidden',
-      );
-    });
-  renderWebMessages();
-}
-function renderWebMessages() {
-  const digits = webSearch.trim().replace(/[\s().+-]/g, '');
-  const phoneSearch = /^\d{4,}$/.test(digits) ? digits.replace(/^0(?=[578])/, '231') : '';
-  const entries = (board.web?.messages || []).filter(
-    (m) =>
-      (phoneSearch && m.phone.includes(phoneSearch)) ||
-      matchesWords(
-        [m.name, m.business, m.phone, m.reference, projectLabel(m.type), m.brief].join(' '),
-        webSearch,
-      ),
-  );
-  const list = $('#web-list');
-  if (!list) return;
-  const subset = (key) =>
-    entries.filter((item) => (key === 'all' ? item.status !== 'archived' : item.status === key));
-  const chosen = subset(webFilter).sort(
-    (a, b) => Number(b.status === 'new') - Number(a.status === 'new') || b.created - a.created,
-  );
-  list.innerHTML = `<div class="st-filter">${Object.entries({ all: 'Open', ...webLabels })
-    .map(
-      ([key, label]) =>
-        `<button type="button" class="link" data-act="web-filter" data-id="${key}" ${pressed(webFilter === key)}>${label} · ${subset(key).length}</button>`,
-    )
-    .join('')}</div>
-  ${
-    chosen
-      .map(
-        (
-          m,
-        ) => `<button class="st-enquiry" type="button" data-act="web-message" data-id="${m.id}" data-status="${m.status}"><span><small>${esc(stewardDate(m.created))} · ${projectLabel(m.type)} · ${esc(m.reference)}</small>
-    <strong>${esc(m.name)}${m.business ? ' · ' + esc(m.business) : ''}</strong>
-    <span>${esc(m.brief)}</span></span><b>${webLabels[m.status]}</b>${icon('next', 16)}</button>`,
-      )
-      .join('') ||
-    `<div class="empty" role="status"><h3>${webSearch.trim() ? 'No matching enquiries' : webFilter === 'all' ? 'No open enquiries' : 'No ' + webLabels[webFilter].toLowerCase() + ' enquiries'}</h3>
-    <p>${webSearch.trim() ? 'Try another search or filter.' : 'New website briefs will appear here when visitors select Send enquiry.'}</p></div>`
-  }`;
-}
-async function updateWeb(body, noticeText) {
-  const form = $('#steward-contact');
-  const next = await request('/admin/website', body);
-  if (activeView !== 'owner') return;
-  // Keep unsaved contact details when handling a project in the same view.
-  const drafts = body.action === 'status' && form ? $$('input[data-dirty]', form) : [];
-  applyBoard(next);
-  if (form?.isConnected) {
-    if (modal.open) closeModal();
-    renderOwner();
-    for (const draft of drafts) {
-      const input = $('#steward-contact').elements.namedItem(draft.name);
-      input.value = draft.value;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+// A client can send a private response without viewing the owner's tracking data.
+function showStewardResponse(key) {
+  const valid = /^([A-F0-9]{8})\/([a-zA-Z0-9_-]{43})$/.exec(key);
+  document.title = 'Reply to Steward';
+  $('#steward').innerHTML = `<main id="steward-main" class="sd-response" tabindex="-1">
+    <div><a class="st-brand" href="${stewardHome()}">${stewardMark()}</a>
+    <div class="sd-answer-card">${valid ? `<p class="st-overline">Website enquiry · ${valid[1]}</p>
+    <h1>Reply to <em>Steward.</em></h1>
+    <p>What would you like to do next?</p>
+    <form class="stack" id="sd-answer">
+      <fieldset><legend class="sr">Your response</legend><div class="sd-choices">${answerTypes.map((label) =>
+        `<label><input type="radio" required name="choice" value="${esc(label)}"><span>${esc(label)}</span></label>`).join('')}</div></fieldset>
+      <label class="field">Your message<textarea required name="text" maxlength="1200" rows="5" placeholder="Tell Steward what would work for you…"></textarea></label>
+      <p class="hint">Only the website owner can read this reply. It stays with your original enquiry until it expires. This link works once.</p>
+      ${errorArea}<button type="submit" class="st-primary">Send reply ${icon('right',18)}</button>
+    </form>` : '<h1>Link incomplete</h1><p>Open the full link from Steward or ask for a new one.</p>'}</div>
+    <a href="${stewardHome()}" class="sd-back">${icon('left',17)} Back to Steward</a></div>
+  </main>`;
+  window.scrollTo({top:0,behavior:'instant'});
+  if (!valid) return;
+  $('#sd-answer').onsubmit = event => submitTask(event, async data => {
+    await request('/website-response', { ...data, reference: valid[1], token: valid[2] });
+    if (!$('#sd-answer')) return;
+    history.replaceState(null, '', portable ? '#steward' : '/steward');
+    $('.sd-answer-card').innerHTML = `<div role="status"><p class="st-overline">${icon('check')} Reply received</p>
+      <h1 tabindex="-1">Thank you.</h1><p>${portable ? 'This sample reply was saved in this browser.' : 'Steward will see your reply alongside your website enquiry.'}</p></div>`;
+    $('.sd-answer-card h1').focus();
+    if (portable) {
+      for (const link of $$('.sd-response a')) link.onclick = () => navigate();
     }
-  }
-  toast(noticeText);
+  });
 }
+
+
+// client/steward-dashboard.js
 function replySuggestions(item) {
   const hello = 'Hi ' + item.name.trim().split(/\s+/)[0] + ', it’s Steward. ';
   const project = item.business ? ' for ' + item.business : '';
@@ -15072,81 +16469,855 @@ function replySuggestions(item) {
       '. Are you still interested, or has anything changed since you sent the brief?',
   };
 }
-function openWebMessage(id) {
-  const item = board.web.messages.find((m) => m.id === id);
-  if (!item) return toast('Refresh to see the latest enquiries.');
-  const suggestions = replySuggestions(item);
-  const initial = item.status === 'contacted' ? 'Follow up' : 'First reply';
-  openModal(
-    'compact st-inquiry-card',
-    `${closeButton()}<p class="eyebrow">Website enquiry · ${esc(item.reference)}</p>
-    <h2 id="modal-title">${esc(item.name)}</h2>
-    <div class="visit-tags"><span>${webLabels[item.status]}</span><span>${esc(stewardDate(item.created))}</span></div>
-    <dl class="visit-facts"><div><dt>Website</dt><dd>${projectLabel(item.type)}</dd></div>${item.business ? `<div><dt>Business</dt><dd>${esc(item.business)}</dd></div>` : ''}<div><dt>Timing</dt><dd>${esc(item.timing)}</dd></div>
-    <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div></dl>
-    <p class="st-readout">${esc(item.brief)}</p>
-    <div class="st-reply">
-      <div class="between"><strong>${icon('spark', 17)} Reply assistant</strong>
-        <select id="web-suggestion" aria-label="Choose a reply">${options(Object.keys(suggestions), initial)}</select>
-      </div>
-      <label class="field">Your message<textarea rows="4" maxlength="1000" id="web-reply">${esc(suggestions[initial])}</textarea></label>
-      <div class="buttons">
-        <a class="btn small" id="web-whatsapp" target="_blank" rel="noopener noreferrer">${icon('whatsapp', 18)} Reply on WhatsApp</a>
-        <button type="button" class="link" id="copy-web-reply">${icon('copy', 16)} Copy</button>
-      </div>
-      <p class="hint">Edit the draft, open WhatsApp and tap Send. Make sure you are using Steward’s WhatsApp account.</p>
-    </div>
-    <div class="buttons">
-      ${item.status === 'new' ? `<button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="contacted">${icon('check', 16)} Mark contacted</button>` : ''}
-      <button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="${item.status === 'archived' ? 'new' : 'archived'}">${item.status === 'archived' ? 'Reopen' : 'Archive'}</button></div>
-    ${item.status === 'new' ? '<p class="hint">After you send your reply, choose Mark contacted.</p>' : ''}`,
+
+// Steward uses the owner sign-in and a dedicated workspace for website projects.
+Object.assign(iconPaths, {
+  overview:
+    '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  speech:
+    '<path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.6c-1.5 0-2.8-.3-4-.9l-5 1.3L4.3 16A9 9 0 1 1 20.5 11.5Z"/><path d="M8 10h8m-8 4h5"/>',
+  archive: '<path d="M4 8h16v12H4ZM3 4h18v4H3zm6 8h6"/>',
+  chain: '<path d="m9 15 6-6m-4-2 3-3a4.2 4.2 0 1 1 6 6l-3 3m-4 4-3 3a4.2 4.2 0 1 1-6-6l3-3"/>',
+});
+const webSections = {
+  overview: ['Overview', 'overview', 'Overview'],
+  inbox: ['Enquiries', 'inbox', 'Enquiries'],
+  followups: ['Follow-ups', 'calendar', 'Follow-ups'],
+  insights: ['Insights', 'chart', 'Insights'],
+  contacts: ['Contact icons', 'settings', 'Contacts'],
+};
+const webFilters = [
+  ['all', 'All enquiries'],
+  ['active', 'Open projects'],
+  ['needs', 'Needs reply'],
+  ['responses', 'Client replied'],
+  ['due', 'Follow-ups due'],
+  ...Object.entries(projectStages),
+];
+const webView = {};
+function resetWebDashboard(page = new URLSearchParams(location.search).get('view')) {
+  Object.assign(webView, {
+    page: Object.hasOwn(webSections, page) ? page : 'overview',
+    search: '',
+    filter: 'all',
+    type: '',
+    source: '',
+    sort: 'recent',
+    period: 30,
+    count: 20,
+  });
+}
+async function leaveWebSettings() {
+  return (
+    !$('#steward-contact [data-dirty]') ||
+    (await ask(
+      'Leave without saving?',
+      'Changes to your public contact icons will be lost.',
+      'Discard changes',
+      true,
+    ))
   );
+}
+const webMessages = () => board.web?.messages || [];
+const webRecord = (id) => webMessages().find((m) => m.id === id);
+const webDay = (stamp) => clockAt(board.config.studio.timeZone, stamp).day;
+const webShortDay = (day) => dayLabel(day, { month: 'short', day: 'numeric' });
+function webDate(stamp) {
+  return new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: board.config.studio.timeZone,
+  }).format(stamp);
+}
+const webLast = (m) => m.tracking?.events?.at(-1)?.at || m.created;
+const webMoney = (value, currency) =>
+  currency +
+  ' ' +
+  Number(value).toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+const wonProject = (m) =>
+  projectStage(m) === 'won' || (m.status === 'archived' && m.tracking?.previous === 'won');
+const webBadge = (m) => {
+  const stage = projectStage(m);
+  const reply = m.tracking?.pending && activeProject(m);
+  return `<span class="sd-badge" data-stage="${reply ? 'response' : stage}">${reply ? 'Replied' : projectStages[stage]}</span>`;
+};
+const webNavButton = (page, caption, glyph = 'right', filter = '') =>
+  `<button type="button" class="sd-inline" data-act="sd-page" data-page="${page}" data-filter="${filter}">${caption} ${icon(glyph, 16)}</button>`;
+const webBlank = (shape, title, copy, action = '') =>
+  `<div class="sd-empty">${icon(shape, 25)}<strong>${title}</strong><p>${copy}</p>${action}</div>`;
+const webPageLink = () =>
+  `<a class="sd-button sd-outline" href="${stewardHome()}" ${portable ? '' : 'target="_blank" rel="noopener"'}>View page ${icon('upRight', 17)}</a>`;
+const webAddButton = () =>
+  `<button type="button" class="sd-button" data-act="sd-add">${icon('plus', 17)} Add enquiry</button>`;
+function showWebInbox() {
+  const { page } = webView;
+  const rows = webMessages();
+  const needs = rows.filter(needsWebReply).length;
+  const due = rows.filter((m) => projectDue(m, board.today)).length;
+  const offline = !board.web || board.web.unavailable;
+  const label = webSections[page][0];
+  document.title = label + ' · Steward dashboard';
+  if (!portable && location.pathname.startsWith('/admin')) {
+    const link = '/admin?tab=web' + (page === 'overview' ? '' : '&view=' + page);
+    if (location.pathname + location.search !== link) history.replaceState(null, '', link);
+  }
+  const exit = `<button type="button" data-act="admin-tab" data-value="appointments" aria-label="Salon dashboard">${icon('left', 18)}<span>Salon dashboard</span></button>`;
+  const signout = `<button type="button" data-act="logout" aria-label="Sign out">${icon('logOut', 18)}<span>Sign out</span></button>`;
+  $('#owner').innerHTML = `<div class="sd-shell">
+    <aside class="sd-sidebar">
+      <div class="sd-brandline"><a class="st-brand" href="${stewardHome()}" aria-label="Steward website">${stewardMark()}</a><div class="sd-small-actions">${exit}${signout}</div></div>
+      <div class="sd-side-caption">Workspace</div>
+      <nav aria-label="Steward dashboard">${Object.entries(webSections)
+        .map(([key, [name, shape, short]]) => {
+          const total = key === 'inbox' ? needs : key === 'followups' ? due : 0;
+          return `<button type="button" data-act="sd-page" data-page="${key}" aria-label="${name}" ${page === key ? 'aria-current="page"' : ''}>
+        ${icon(shape, 19)}<span class="sd-long">${name}</span><span class="sd-short">${short}</span>${total ? `<b>${total}</b>` : ''}</button>`;
+        })
+        .join('')}</nav>
+      <div class="sd-sidefoot">${exit}${signout}</div>
+    </aside>
+    <main class="sd-main" tabindex="-1" id="sd-main">
+      <header class="sd-top"><div><p class="sd-date">${esc(dashboardDate())}</p><h1>${label}</h1></div>
+        <div class="sd-actions">${roundButton('refresh-owner', 'refresh', 'Refresh dashboard')}${webPageLink()}
+        ${!offline && ['overview', 'inbox'].includes(page) ? webAddButton() : ''}</div></header>
+      ${portable ? '<p class="warning">Preview only · Use sample details. Changes stay in this browser.</p>' : ''}
+      <div id="owner-view"></div>
+      <p class="sd-footnote">${icon('lock', 14)} Owner access · Enquiries and their history are kept for 180 days.</p>
+    </main></div>`;
+  if (offline) {
+    $('#owner-view').innerHTML =
+      `<section class="sd-panel">${webBlank('inbox', 'Project inbox offline', 'We couldn’t reach Steward’s database. Salon bookings are still available.', '<button class="sd-button" data-act="refresh-owner">Try again</button>')}</section>`;
+    return;
+  }
+  ({
+    overview: showWebOverview,
+    inbox: showWebList,
+    followups: showWebFollowUps,
+    insights: showWebInsights,
+    contacts: showWebSettings,
+  })[page]();
+}
+function metricCard(label, count, shape, filter, description, focus = false) {
+  return `<button type="button" class="sd-metric ${focus ? 'sd-focus' : ''}" data-act="sd-page" data-page="inbox" data-filter="${filter}">
+    <span class="sd-stat-label">${label}${icon(shape, 19)}</span>
+    <strong>${count}</strong><span class="sd-stat-footer">${description}${icon('upRight', 15)}</span></button>`;
+}
+function webRow(m, brief = false) {
+  const t = m.tracking || {};
+  const letters = m.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((s) => Array.from(s)[0])
+    .join('')
+    .toUpperCase();
+  const date = webDay(webLast(m));
+  const previous = t.events?.findLast((e) => e.kind === 'received');
+  const excerpt = t.pending && previous ? previous.text : m.brief;
+  const details = [projectLabel(m.type), m.business].filter(Boolean).join(' · ');
+  const follow = scheduledProject(m)
+    ? `<span class="sd-due ${projectDue(m, board.today) ? 'is-due' : ''}">${icon('calendar', 14)} ${webShortDay(t.followUp)}</span>`
+    : '';
+  return `<button type="button" class="sd-row ${brief ? 'sd-brief' : ''}" data-act="web-message" data-id="${esc(m.id)}">
+    <span class="sd-avatar" data-type="${esc(m.type)}" aria-hidden="true">${esc(letters)}</span>
+    <span class="sd-person"><strong>${esc(m.name)}</strong>
+      <span>${esc(details)}</span>${brief ? `<span class="sd-excerpt">${esc(excerpt)}</span>` : ''}</span>
+    <span class="sd-row-side">${webBadge(m)}<small>${date === board.today ? 'Today' : webShortDay(date)}</small></span>
+    ${brief ? `<span class="sd-row-more"><span>${esc(m.reference)} · ${esc(projectSource(m))}</span>${follow}</span>` : ''}
+    ${icon('next', 16)}</button>`;
+}
+function followItem(m) {
+  const t = m.tracking,
+    overdue = t.followUp < board.today;
+  const when = overdue
+    ? 'Overdue'
+    : t.followUp === board.today
+      ? 'Today'
+      : t.followUp === plusDays(board.today, 1)
+        ? 'Tomorrow'
+        : dayLabel(t.followUp, { weekday: 'long' });
+  return `<button type="button" class="sd-reminder ${overdue ? 'is-late' : ''}" data-act="web-message" data-tab="plan" data-id="${esc(m.id)}">
+    <span class="sd-calendar"><small>${dayLabel(t.followUp, { month: 'short' })}</small>${Number(t.followUp.slice(-2))}</span>
+    <span class="sd-person"><strong>${esc(m.name)}</strong><span>${esc(t.nextStep || projectLabel(m.type))}</span></span>
+    <span class="sd-when">${when}</span>${icon('next', 15)}</button>`;
+}
+const followList = () =>
+  webMessages()
+    .filter(scheduledProject)
+    .sort((a, b) => a.tracking.followUp.localeCompare(b.tracking.followUp) || a.created - b.created);
+function webBars(values, total, format = (key) => key) {
+  return `<div class="sd-bars">${Object.entries(values)
+    .sort((a, b) => b[1] - a[1])
+    .map(
+      ([key, n]) =>
+        `<div><span>${esc(format(key))}<b>${n}</b></span><div class="sd-track"><i style="width:${total ? (100 * n) / total : 0}%"></i></div></div>`,
+    )
+    .join('')}</div>`;
+}
+function showWebOverview() {
+  const rows = webMessages();
+  const active = rows.filter(activeProject);
+  const follow = followList();
+  const due = follow.filter((m) => projectDue(m, board.today));
+  const waiting = active.filter(needsWebReply);
+  const newReplies = waiting.filter((m) => m.tracking?.pending);
+  const fresh = rows
+    .filter((m) => m.status !== 'archived')
+    .sort((a, b) => Number(needsWebReply(b)) - Number(needsWebReply(a)) || webLast(b) - webLast(a));
+  const types = projectReport(rows, board.today, board.config.studio.timeZone).types;
+  const popular = Object.entries(types)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4);
+  const activity = rows
+    .flatMap((m) => [
+      { m, at: m.created, label: 'Enquiry received' },
+      ...(m.tracking?.events || []).map((e) => ({ m, at: e.at, label: activityLabel(e) })),
+    ])
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 4);
+  $('#owner-view').innerHTML = `<div class="sd-metrics">
+    ${metricCard('Needs reply', waiting.length, 'speech', 'needs', newReplies.length === 1 ? '1 client reply' : newReplies.length ? newReplies.length + ' client replies' : 'View inbox', true)}
+    ${metricCard('Enquiries', rows.length, 'inbox', 'all', active.length + ' open')}
+    ${metricCard('Follow-ups due', due.length, 'calendar', 'due', follow.length + ' scheduled')}
+    ${metricCard('Projects won', rows.filter(wonProject).length, 'seal', 'won', 'View projects')}
+    </div>
+    <div class="sd-columns">
+      <div class="sd-col">
+        <section class="sd-panel"><header><h2>Latest enquiries</h2>${webNavButton('inbox', 'View all')}</header>
+        ${
+          fresh.length
+            ? fresh
+                .slice(0, 5)
+                .map((m) => webRow(m, true))
+                .join('')
+            : webBlank(
+                'inbox',
+                'Your inbox is clear',
+                'Website enquiries will appear here. You can also add a request from a chat or call.',
+                webAddButton(),
+              )
+        }</section>
+        <section class="sd-panel"><header><h2>Recent activity</h2>${icon('time', 19)}</header>
+        ${activity.length ? activity.map(({ m, at, label }) => `<button class="sd-activity" type="button" data-act="web-message" data-tab="history" data-id="${esc(m.id)}"><span><strong>${esc(label)}</strong><small>${esc(m.name)}</small></span><time>${webDate(at)}</time></button>`).join('') : webBlank('time', 'No activity yet', 'New requests and updates will appear here.')}</section>
+      </div>
+      <div class="sd-col">
+        <section class="sd-panel"><header><h2>Follow-ups</h2>${webNavButton('followups', 'View all')}</header>
+          ${follow.length ? follow.slice(0, 4).map(followItem).join('') : webBlank('calendar', 'No follow-ups scheduled', 'Open an enquiry and choose Plan to set a reminder.', webNavButton('inbox', 'Choose enquiry'))}</section>
+        <section class="sd-panel"><header><h2>Website requests</h2>${webNavButton('insights', 'Insights')}</header>
+          ${popular.length ? webBars(Object.fromEntries(popular), rows.length, projectLabel) : webBlank('chart', 'No requests yet', 'See which website types people request most.')}</section>
+      </div>
+    </div>`;
+}
+function showWebFollowUps() {
+  const rows = followList();
+  const groups = [
+    ['Overdue', rows.filter((m) => m.tracking.followUp < board.today)],
+    ['Today', rows.filter((m) => m.tracking.followUp === board.today)],
+    ['Upcoming', rows.filter((m) => m.tracking.followUp > board.today)],
+  ];
+  $('#owner-view').innerHTML =
+    `<div class="sd-topline"><p>${rows.length} scheduled · ${esc(zoneLabel(board.config.studio.timeZone))}</p>${webNavButton('inbox', 'Choose enquiry')}</div>
+    <div class="sd-col">${
+      groups
+        .filter(([, list]) => list.length)
+        .map(
+          ([label, list]) =>
+            `<section class="sd-panel"><header><h2>${label}</h2><span>${list.length}</span></header>${list.map(followItem).join('')}</section>`,
+        )
+        .join('') ||
+      `<section class="sd-panel">${webBlank('calendar', 'No follow-ups yet', 'Open an enquiry, choose Plan and save a follow-up date. Reminders appear here and on your overview.', webNavButton('inbox', 'Open enquiries'))}</section>`
+    }</div>`;
+}
+
+function activityLabel(event) {
+  if (event.kind === 'note') return 'Private note';
+  if (event.kind === 'update') return 'Project updated';
+  const who = event.kind === 'received' ? 'Client replied' : 'You replied';
+  return who + ' · ' + event.channel;
+}
+function selectedProjects() {
+  const { filter, type, source, search, sort } = webView;
+  const digits = search.trim().replace(/[\s().+-]/g, '');
+  const phoneSearch = /^\d{4,}$/.test(digits) ? digits.replace(/^0(?=[578])/, '231') : '';
+  const rows = webMessages().filter((m) => {
+    if ((type && type !== m.type) || (source && source !== projectSource(m))) return false;
+    const t = m.tracking || {};
+    const match =
+      filter === 'all'
+        ? true
+        : filter === 'active'
+          ? activeProject(m)
+          : filter === 'needs'
+            ? needsWebReply(m)
+            : filter === 'due'
+              ? projectDue(m, board.today)
+              : filter === 'responses'
+                ? Boolean(t.lastResponse)
+                : filter === 'won'
+                  ? wonProject(m)
+                  : projectStage(m) === filter;
+    if (!match) return false;
+    if (!search.trim() || (phoneSearch && m.phone.includes(phoneSearch))) return true;
+    return matchesWords(
+      [
+        m.name,
+        m.business,
+        m.phone,
+        m.reference,
+        projectLabel(m.type),
+        m.brief,
+        t.nextStep,
+        ...(t.events || []).flatMap((e) => [e.text, e.choice]),
+      ].join(' '),
+      search,
+    );
+  });
+  return rows.sort((a, b) =>
+    sort === 'newest'
+      ? b.created - a.created
+      : sort === 'oldest'
+        ? a.created - b.created
+        : sort === 'name'
+          ? a.name.localeCompare(b.name)
+          : webLast(b) - webLast(a),
+  );
+}
+function showWebList() {
+  const filters = [
+    ['filter', 'Status', webFilters],
+    ['type', 'Project', [['', 'All types'], ...projectTypes]],
+    ['source', 'Source', [['', 'All sources'], 'Website', ...leadSources]],
+    [
+      'sort',
+      'Sort by',
+      [
+        ['recent', 'Last activity'],
+        ['newest', 'Newest first'],
+        ['oldest', 'Oldest first'],
+        ['name', 'Name'],
+      ],
+    ],
+  ];
+  $('#owner-view').innerHTML = `<section class="sd-panel">
+    <div class="sd-search">
+      <label class="search-field">${icon('search', 18)}<input type="search" id="web-search" aria-label="Search website enquiries" placeholder="Name, phone or keyword" autocomplete="off" maxlength="120" value="${esc(webView.search)}"></label>
+      <div class="sd-listfilters">${filters.map(([id, label, items]) => `<label class="field">${label}<select data-web-filter="${id}">${options(items, webView[id])}</select></label>`).join('')}</div>
+    </div>
+    <div id="web-list"></div></section>`;
+  $('#web-search').oninput = (event) => {
+    webView.search = event.target.value;
+    webView.count = 20;
+    renderWebMessages();
+  };
+  for (const el of $$('[data-web-filter]'))
+    el.onchange = () => {
+      webView[el.dataset.webFilter] = el.value;
+      webView.count = 20;
+      renderWebMessages();
+    };
+  renderWebMessages();
+}
+function renderWebMessages() {
+  const rows = selectedProjects();
+  const filtered = webView.filter !== 'all' || webView.type || webView.source || webView.search;
+  const clear = `<button class="sd-inline" type="button" data-act="sd-page" data-page="inbox">Clear filters ${icon('x', 15)}</button>`;
+  $('#web-list').innerHTML =
+    `<div class="sd-listhead"><span role="status">${rows.length} ${rows.length === 1 ? 'enquiry' : 'enquiries'}</span>
+     ${filtered ? clear : ''}</div>
+    ${
+      rows
+        .slice(0, webView.count)
+        .map((m) => webRow(m, true))
+        .join('') ||
+      (filtered
+        ? webBlank('search', 'No matches', 'Try changing the search or filters.')
+        : webBlank(
+            'inbox',
+            'No enquiries yet',
+            'Website forms arrive here. Add a client who contacted you directly.',
+            webAddButton(),
+          ))
+    }
+    ${rows.length > webView.count ? `<div class="sd-more"><button class="sd-button sd-outline" type="button" data-act="sd-more">Show more ${icon('down', 15)}</button></div>` : ''}`;
+}
+function showWebInsights() {
+  const r = projectReport(webMessages(), board.today, board.config.studio.timeZone, webView.period);
+  const n = r.rows.length;
+  const minutes = r.averageMinutes;
+  const delay =
+    minutes == null
+      ? '—'
+      : minutes === 0
+        ? '&lt;1 min'
+        : minutes < 60
+          ? minutes + ' min'
+          : minutes < 1440
+            ? (minutes / 60).toFixed(1) + ' hr'
+            : (minutes / 1440).toFixed(1) + ' days';
+  const share = (a, b) => (b ? Math.round((a * 100) / b) + '%' : '—');
+  const stats = [
+    ['Enquiries', n, r.replies + ' with a response', 'inbox'],
+    ['First reply', delay, 'Average time to contact', 'time'],
+    [
+      'Reply rate',
+      share(r.answered, r.contacted),
+      r.answered + ' of ' + r.contacted + ' contacted',
+      'speech',
+    ],
+    ['Win rate', share(r.won, r.won + r.closed), r.won + ' of ' + (r.won + r.closed) + ' decided', 'seal'],
+  ];
+  const answers = Object.values(r.answers).reduce((sum, count) => sum + count, 0);
+  const charts = [
+    ['Website requests', r.types, n, projectLabel],
+    ['Enquiry sources', r.sources, n],
+    ['Client responses', r.answers, answers],
+    ['Project stages', r.stages, n, (key) => projectStages[key]],
+    ['Requested timing', r.timing, n],
+  ];
+  const amounts = Object.entries(r.values);
+  $('#owner-view').innerHTML = `<div class="sd-topline"><p>Based on when enquiries arrived.</p>
+      <select aria-label="Enquiry period" id="sd-period">${options(
+        [7, 30, 90, 180].map((days) => [String(days), 'Last ' + days + ' days']),
+        String(webView.period),
+      )}</select></div>
+    <div class="sd-metrics">${stats.map(([label, value, caption, shape], i) => `<div class="sd-metric ${i ? '' : 'sd-focus'}"><span class="sd-stat-label">${label}${icon(shape, 18)}</span><strong>${value}</strong><span class="sd-stat-footer">${caption}</span></div>`).join('')}</div>
+    <div class="sd-charts">${charts
+      .map(
+        ([
+          title,
+          group,
+          total,
+          format,
+        ]) => `<section class="sd-panel"><header><h2>${title}</h2><span>${total}</span></header>
+      ${total ? webBars(group, total, format) : title === 'Client responses' ? webBlank('speech', 'No responses yet', 'Share a reply link or log a client’s answer to see their preferences.') : webBlank('chart', 'No data for this period', 'Select a longer period to see earlier enquiries.')}</section>`,
+      )
+      .join('')}
+    <section class="sd-panel"><header><h2>Won project value</h2>${icon('seal', 18)}</header>
+      ${
+        amounts.length
+          ? `<div class="sd-value">${amounts.map(([currency, cents]) => `<strong>${esc(webMoney(cents / 100, currency))}</strong>`).join('')}<p>Quoted amounts for projects marked Won. This total does not confirm payment.</p></div>`
+          : webBlank(
+              'seal',
+              'No won quotes yet',
+              'Add a quote in Plan and mark the project Won to count its value here.',
+            )
+      }</section>
+    </div>
+    <details class="sd-explain"><summary>How these numbers work ${icon('chevronDown', 16)}</summary>
+    <p>First reply measures the time until you log an outgoing message or mark an enquiry contacted. Reply rate counts contacted clients who responded afterwards. Each selected response counts once on the chart.</p>
+    <p>Win rate compares won projects with all won and closed projects. Archived outcomes still count. Quote totals keep USD and LRD separate.</p></details>`;
+  $('#sd-period').onchange = (e) => {
+    webView.period = Number(e.target.value);
+    showWebInsights();
+    $('#sd-period').focus();
+  };
+}
+function showWebSettings() {
+  const profile = board.web.profile;
+  $('#owner-view').innerHTML = `<div class="sd-columns">
+    <section class="sd-panel">
+      <header><h2>Public contact details</h2>${icon('globe', 19)}</header>
+      <form id="steward-contact" class="sd-form">
+        <p>These icons appear beside “Tell me about your idea” on Steward’s page. Leave a field blank to hide that icon.</p>
+        <label class="field">Steward’s WhatsApp number<input name="phone" maxlength="28" autocomplete="off" type="tel" value="${esc(profile.phone)}" placeholder="+231"></label>
+        <label class="field">Steward’s public email<input name="email" type="email" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(profile.email)}" placeholder="hello@example.com"></label>
+        <label class="field">Steward’s Facebook page<input name="facebook" type="url" maxlength="250" autocomplete="off" value="${esc(profile.facebook)}" placeholder="https://www.facebook.com/…"></label>
+        ${contactPreview('Contact icon preview')}
+        ${errorArea}
+        <div><button type="submit" class="sd-button">Save contact icons ${icon('check', 17)}</button></div>
+      </form>
+    </section>
+    <section class="sd-panel">
+      <header><h2>Where messages go</h2>${icon('help', 19)}</header>
+      <div class="sd-form"><strong>Enquiry forms and reply links</strong>
+        <p>Visitors can send a brief without a login. Their details and responses appear in Enquiries, even if you hide all the icons.</p>
+        <strong>Direct messages</strong>
+        <p>WhatsApp, email and Facebook open their own apps. Use Add enquiry or Log update to keep a copy of a conversation here.</p>
+        <div>${webNavButton('inbox', 'Go to enquiries')}</div>
+      </div>
+    </section></div>`;
+  const form = $('#steward-contact');
+  previewContacts(form, stewardGreeting(), stewardChannels);
+  form.oninput = (event) => (event.target.dataset.dirty = 'yes');
+  form.onsubmit = (e) =>
+    submitTask(e, async (data) => {
+      const contact = parseWebContact(data);
+      if (
+        profile.phone &&
+        !contact.phone &&
+        !(await ask(
+          'Hide Steward’s number?',
+          'Visitors will still be able to send an enquiry through your form.',
+          'Hide number',
+        ))
+      )
+        return;
+      await saveWeb({ action: 'contact', version: profile.version, ...contact }, 'Contact icons saved', form);
+    });
+}
+
+// Only the server issues a live reply token. It exists in the open composer and never in the saved transcript.
+let webSaving = false;
+async function saveWeb(body, message, origin, keepOpen = false) {
+  if (webSaving) throw new Error('Another change is saving. Please wait a moment.');
+  webSaving = true;
+  try {
+    const { replyToken, reference, received, ...next } = await request('/admin/website', body);
+    if (activeView !== 'owner' || ownerTab !== 'web' || !board) return;
+    const same = origin.isConnected;
+    if (!same) {
+      if (!modal.open && !$('#steward-contact [data-dirty]')) await refreshOwner();
+      return;
+    }
+    if (!keepOpen && modal.contains(origin)) closeModal();
+    applyBoard(next);
+    if (body.action === 'add') resetWebDashboard('inbox');
+    renderOwner();
+    if (message) toast(message);
+    return { replyToken, reference };
+  } finally {
+    webSaving = false;
+  }
+}
+function addWebEnquiry() {
+  const key = randomKey();
+  openModal(
+    'compact sd-dialog',
+    `${closeButton()}
+    <div class="sd-kicker">Steward · New client</div>
+    <h2 id="modal-title">Add enquiry</h2>
+    <form id="sd-new" class="sd-editor">
+      <p class="hint">Save a request from a call, a message or a referral. This won’t send anything to the client.</p>
+      <div class="sd-pair">
+        <label class="field">Client name<input required name="name" maxlength="70" autocomplete="off" placeholder="Full name"></label>
+        <label class="field">WhatsApp number<input required type="tel" name="phone" autocomplete="off" maxlength="28" placeholder="+231"></label>
+      </div>
+      <label class="field">Business or project (optional)<input name="business" maxlength="100" autocomplete="off"></label>
+      <div class="sd-pair">
+        <label class="field">Source<select name="source">${options(leadSources, 'WhatsApp')}</select></label>
+        <label class="field">Website type<select required name="type">${options([['', 'Choose a type'], ...projectTypes], '')}</select></label>
+      </div>
+      <label class="field">When do they need it?<select name="timing">${options(projectTiming, 'Flexible')}</select></label>
+      <label class="field">Client’s request<textarea required name="brief" rows="4" minlength="5" maxlength="1200" placeholder="What would they like the website to do?"></textarea></label>
+      ${errorArea}
+      <div class="sd-actions"><button type="submit" class="sd-button">Save enquiry ${icon('check', 17)}</button></div>
+    </form>`,
+  );
+  $('#sd-new').onsubmit = (e) =>
+    submitTask(e, async (data, form) => {
+      const result = await saveWeb(
+        { action: 'add', key, ...parseProject(data), source: data.source },
+        'Enquiry added',
+        form,
+      );
+      const saved = result?.reference && webMessages().find((m) => m.reference === result.reference);
+      if (saved) openWebMessage(saved.id);
+    });
+}
+function webComposer(m) {
+  const suggestions = replySuggestions(m);
+  const initial = m.status === 'contacted' ? 'Follow up' : 'First reply';
+  return `<form class="sd-editor" id="sd-compose">
+    <div class="sd-between"><strong>${icon('spark', 17)} Reply assistant</strong>
+      <select aria-label="Choose a reply" id="web-suggestion">${options(Object.keys(suggestions), initial)}</select></div>
+    <label class="field">Your message<textarea name="text" rows="4" maxlength="1200" id="web-reply" required>${esc(suggestions[initial])}</textarea></label>
+    <div class="sd-linkbox" id="sd-linkbox"></div>
+    <div class="sd-actions">
+      <a class="sd-button" id="web-whatsapp" target="_blank" rel="noopener noreferrer">${icon('whatsapp', 18)} Reply on WhatsApp</a>
+      <button type="button" class="sd-button sd-outline" id="copy-web-reply">${icon('copy', 16)} Copy</button>
+    </div>
+    <p class="hint">Open WhatsApp and tap Send. Then come back and save the message you sent. WhatsApp chats stay in WhatsApp.</p>
+    ${errorArea}
+    <div><button type="submit" class="sd-button sd-light">${icon('check', 17)} ${m.tracking?.firstContact ? 'Log sent reply' : 'Mark contacted'}</button></div>
+  </form>`;
+}
+function webEntry(m) {
+  const choices = activeProject(m)
+    ? [
+        ['received', 'Client response'],
+        ['sent', 'Message I sent'],
+        ['note', 'Private note'],
+      ]
+    : [['note', 'Private note']];
+  return `<form class="sd-editor" id="sd-entry">
+    <div class="sd-pair">
+      <label class="field">Update type<select name="kind">${options(choices, choices[0][0])}</select></label>
+      <label class="field" data-channel>Channel<select name="channel">${options(leadSources, leadSources.includes(projectSource(m)) ? projectSource(m) : 'WhatsApp')}</select></label>
+    </div>
+    <label class="field" data-choice>Client’s preference<select name="choice">${options([['', 'Unspecified'], ...answerTypes], '')}</select></label>
+    <label class="field"><span id="sd-log-label">Message</span><textarea name="text" maxlength="1200" rows="4" required></textarea></label>
+    <p class="hint">Saved to the owner’s history. Nothing is sent to the client.</p>
+    ${errorArea}
+    <div><button class="sd-button" type="submit">Save update ${icon('check', 17)}</button></div>
+  </form>`;
+}
+function webPlan(m) {
+  const t = m.tracking || {};
+  const limit = plusDays(new Date(m.expires || m.created + enquiryLifetime).toISOString().slice(0, 10), -1);
+  return `<form class="sd-editor" id="sd-plan">
+    <label class="field">Project stage<select name="stage">${options(
+      Object.entries(projectStages).filter(([key]) => key !== 'archived'),
+      projectStage(m),
+    )}</select></label>
+    <div class="sd-pair">
+      <label class="field">Quote (optional)<input type="number" name="quote" inputmode="decimal" step="0.01" min="0.01" max="9999999999.99" value="${esc(t.quote)}" placeholder="Amount"></label>
+      <label class="field">Currency<select name="currency">${options(['USD', 'LRD'], t.currency || board.config.studio.currency)}</select></label>
+    </div>
+    <div class="sd-editor" data-reminder>
+      <label class="field">Next step (optional)<input name="nextStep" maxlength="180" value="${esc(t.nextStep)}" placeholder="Send a proposal or arrange a call"></label>
+      <label class="field">Follow-up date (optional)<input type="date" name="followUp" max="${limit}" value="${esc(t.followUp)}"></label>
+      <p class="hint">Reminders appear on your dashboard. Clear the date when you’re done.</p>
+      ${t.followUp ? '<div><button type="button" class="sd-inline" id="sd-clear-date">Clear reminder</button></div>' : ''}
+    </div>
+    <p class="hint" data-resolved hidden>Won or closed projects have no pending reminders or active reply links. Choose Contacted to reopen.</p>
+    ${errorArea}
+    <div><button class="sd-button" type="submit">Save plan ${icon('check', 17)}</button></div>
+  </form>`;
+}
+function webHistory(m) {
+  const events = [...(m.tracking?.events || [])].reverse();
+  return `<div class="sd-history">
+    ${events
+      .map(
+        (e) => `<article data-kind="${esc(e.kind)}">
+      <div class="sd-between"><strong>${esc(activityLabel(e))}</strong><time>${webDate(e.at)}</time></div>
+      ${e.choice ? `<span class="sd-badge" data-stage="response">${esc(e.choice)}</span>` : ''}
+      <p>${esc(e.text)}</p></article>`,
+      )
+      .join('')}
+    <article><div class="sd-between"><strong>Enquiry received · ${esc(projectSource(m))}</strong><time>${webDate(m.created)}</time></div>
+      <p>${esc(m.brief)}</p></article>
+  </div>`;
+}
+function openWebMessage(id, preferred) {
+  const m = webRecord(id);
+  if (!m) return toast('Refresh to see the latest enquiries.');
+  const t = m.tracking || {};
+  const incoming = t.events?.findLast((e) => e.kind === 'received');
+  const archived = m.status === 'archived';
+  const tabs = [
+    ...(activeProject(m) ? [['reply', 'Reply', webComposer]] : []),
+    ...(!archived
+      ? [
+          ['log', 'Log update', webEntry],
+          ['plan', 'Plan', webPlan],
+        ]
+      : []),
+    ['history', 'History', webHistory],
+  ];
+  const initial = tabs.some(([key]) => key === preferred)
+    ? preferred
+    : activeProject(m)
+      ? 'reply'
+      : archived
+        ? 'history'
+        : 'plan';
+  const stage = projectStage(m);
+  openModal(
+    'compact sd-dialog',
+    `${closeButton()}
+    <div class="sd-kicker">${esc(m.reference)} · ${esc(projectSource(m))} · ${webDate(m.created)}</div>
+    <h2 id="modal-title">${esc(m.name)}</h2>
+    <div class="sd-tags"><span class="sd-badge" data-stage="${stage}">${projectStages[stage]}</span>${t.quote ? `<span>${esc(webMoney(t.quote, t.currency))}</span>` : ''}
+      ${scheduledProject(m) ? `<span>${icon('calendar', 14)} Follow up ${webShortDay(t.followUp)}</span>` : ''}</div>
+    <div class="sd-summary">
+      <strong>${esc([projectLabel(m.type), m.business].filter(Boolean).join(' · '))}</strong>
+      <span>${esc(m.timing)} · ${esc(m.phone)}</span>
+      <p>${esc(m.brief)}</p>
+    </div>
+    ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p></div>` : ''}
+    <div class="sd-tabs" role="group" aria-label="Enquiry actions">${tabs.map(([key, title]) => `<button type="button" aria-controls="sd-pane-${key}" data-sd-tab="${key}" ${pressed(initial === key)}>${title}</button>`).join('')}</div>
+    ${tabs.map(([key, title, draw]) => `<div id="sd-pane-${key}" data-sd-pane="${key}" ${initial === key ? '' : 'hidden'}>${draw(m)}</div>`).join('')}
+    <div class="sd-end"><span>Kept until ${dayLabel(webDay(m.expires || m.created + enquiryLifetime), { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+      <button type="button" class="sd-inline" id="sd-archive">${icon(archived ? 'refresh' : 'archive', 16)} ${archived ? 'Restore enquiry' : 'Archive'}</button></div>`,
+  );
+  let version = m.version;
+  const change = async (data, message, origin, keepOpen = false) => {
+    const result = await saveWeb({ id, version, ...data }, message, origin, keepOpen);
+    if (result && keepOpen) version++;
+    return result;
+  };
+  for (const button of $$('[data-sd-tab]', modal))
+    button.onclick = () => {
+      const key = button.dataset.sdTab;
+      for (const btn of $$('[data-sd-tab]', modal)) btn.setAttribute('aria-pressed', String(btn === button));
+      for (const pane of $$('[data-sd-pane]', modal)) pane.hidden = pane.dataset.sdPane !== key;
+    };
+  const archive = $('#sd-archive');
+  archive.onclick = async () => {
+    if (
+      !archived &&
+      !(await ask(
+        'Archive this enquiry?',
+        'Any reply link will stop working. You can restore the enquiry and its history from the Archived filter.',
+        'Archive',
+      ))
+    )
+      return;
+    archive.disabled = true;
+    try {
+      await change(
+        { action: 'status', status: archived ? 'restore' : 'archived' },
+        archived ? 'Enquiry restored' : 'Enquiry archived',
+        archive,
+      );
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      archive.disabled = false;
+    }
+  };
+  if (archived) return;
+  const plan = $('#sd-plan'),
+    stageField = plan.elements.stage;
+  stageField.onchange = () => {
+    const resolved = ['won', 'closed'].includes(stageField.value);
+    $('[data-reminder]', plan).hidden = resolved;
+    $('[data-resolved]', plan).hidden = !resolved;
+  };
+  stageField.onchange();
+  if ($('#sd-clear-date')) $('#sd-clear-date').onclick = () => (plan.elements.followUp.value = '');
+  plan.onsubmit = (e) =>
+    submitTask(e, (data, form) => change({ action: 'plan', ...data }, 'Project plan saved', form));
+  const log = $('#sd-entry'),
+    kind = log.elements.kind;
+  kind.onchange = () => {
+    $('[data-channel]', log).hidden = kind.value === 'note';
+    $('[data-choice]', log).hidden = kind.value !== 'received';
+    $('#sd-log-label').textContent = {
+      note: 'Private note',
+      received: 'Client’s message',
+      sent: 'Your message',
+    }[kind.value];
+  };
+  kind.onchange();
+  log.onsubmit = (e) =>
+    submitTask(e, (data, form) => change({ action: 'entry', ...data }, 'Update added to history', form));
+  if (activeProject(m)) setupWebReply(m, change);
+}
+
+function setupWebReply(m, change) {
+  const composer = $('#sd-compose');
   const field = $('#web-reply'),
-    select = $('#web-suggestion');
-  const link = $('#web-whatsapp'),
+    select = $('#web-suggestion'),
+    link = $('#web-whatsapp'),
     copy = $('#copy-web-reply');
-  const drafts = { ...suggestions };
-  let selectedReply = initial;
+  const box = $('#sd-linkbox'),
+    drafts = replySuggestions(m);
+  let selectedReply = select.value,
+    privateLink = '';
+  const outgoing = () => {
+    const include = privateLink && $('#sd-include', box)?.checked;
+    return field.value.trim() + (include ? '\n\nYou can reply here too (one use only)\n' + privateLink : '');
+  };
   const updateDraft = () => {
     drafts[selectedReply] = field.value;
-    const text = field.value.trim();
-    copy.disabled = !text;
-    if (text) {
-      link.href = whatsLink(item.phone, text);
+    const valid = !!field.value.trim();
+    copy.disabled = !valid;
+    if (valid) {
+      link.href = whatsLink(m.phone, outgoing());
       link.removeAttribute('aria-disabled');
     } else {
       link.removeAttribute('href');
       link.setAttribute('aria-disabled', 'true');
     }
   };
+  function displayInvite() {
+    const expires = webRecord(m.id)?.tracking?.inviteUntil;
+    const active = expires > Date.now();
+    box.innerHTML = `<div class="sd-between"><strong>${icon('chain', 17)} Client reply link</strong>
+      <button class="sd-inline" type="button" id="sd-invite">${active ? 'Replace link' : 'Create link'}</button></div>
+      <p class="hint">${active ? 'One use · Expires ' + webDate(expires) + '. ' + (privateLink ? 'Share only with this client.' : 'Replace this link if you need a new copy.') : 'Give this client a one-use link to reply directly to this enquiry. Valid for up to 14 days.'}</p>
+      ${
+        privateLink
+          ? `<div class="sd-linkline"><input readonly aria-label="Client reply link" value="${esc(privateLink)}"><button type="button" class="sd-inline" id="sd-copy-link">${icon('copy', 15)} Copy link</button></div>
+        <label class="sd-include"><input id="sd-include" type="checkbox" checked> Include link in my message</label>`
+          : ''
+      }
+      ${active ? '<button class="sd-inline" type="button" id="sd-revoke">Disable link</button>' : ''}`;
+    if (privateLink) {
+      $('#sd-include', box).onchange = updateDraft;
+      $('#sd-copy-link', box).onclick = () => copyText(privateLink);
+    }
+    const manageLink = async (action) => {
+      const revoke = action === 'revoke';
+      if (
+        active &&
+        !(await ask(
+          revoke ? 'Disable the reply link?' : 'Replace the reply link?',
+          'The current link will stop working immediately.',
+          revoke ? 'Disable link' : 'Replace link',
+        ))
+      )
+        return;
+      const buttons = $$('button', box);
+      for (const button of buttons) button.disabled = true;
+      try {
+        const result = await change(
+          { action },
+          revoke ? 'Reply link disabled' : 'Reply link ready',
+          composer,
+          true,
+        );
+        if (!result || !composer.isConnected) return;
+        privateLink = result.replyToken
+          ? (portable ? location.href.split('#')[0] : location.origin + '/steward') +
+            '#steward-reply/' +
+            m.reference +
+            '/' +
+            result.replyToken
+          : '';
+        displayInvite();
+        updateDraft();
+      } catch (err) {
+        showError(composer, err.message);
+      } finally {
+        for (const button of buttons) button.disabled = false;
+      }
+    };
+    $('#sd-invite', box).onclick = () => manageLink('invite');
+    if (active) $('#sd-revoke', box).onclick = () => manageLink('revoke');
+  }
+  displayInvite();
   field.oninput = updateDraft;
   select.onchange = () => {
     selectedReply = select.value;
     field.value = drafts[selectedReply];
     updateDraft();
   };
-  copy.onclick = () => copyText(field.value.trim());
+  copy.onclick = () => copyText(outgoing());
+  composer.onsubmit = (e) =>
+    submitTask(e, async ({ text }, form) => {
+      await change(
+        { action: 'entry', kind: 'sent', channel: 'WhatsApp', text },
+        'Sent reply saved to history',
+        form,
+      );
+    });
   updateDraft();
 }
 Object.assign(actionMap, {
-  'web-filter': (el) => {
-    webFilter = el.dataset.id;
+  'sd-page': async (el) => {
+    if (!(await leaveWebSettings())) return;
+    resetWebDashboard(el.dataset.page);
+    webView.filter = el.dataset.filter || 'all';
+    renderOwner();
+    $('#sd-main').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+  'sd-add': addWebEnquiry,
+  'sd-more': () => {
+    const start = webView.count;
+    webView.count += 20;
     renderWebMessages();
+    $$('#web-list .sd-row')[start]?.focus({ preventScroll: true });
   },
-  'web-message': (el) => openWebMessage(el.dataset.id),
-  'web-status': async (el) => {
-    const item = board.web.messages.find((m) => m.id === el.dataset.id);
-    if (!item) return toast('Refresh to see the latest enquiries.');
-    el.disabled = true;
-    try {
-      await updateWeb(
-        { action: 'status', id: item.id, version: item.version, status: el.dataset.status },
-        'Enquiry updated',
-      );
-    } finally {
-      el.disabled = false;
-    }
-  },
+  'web-message': (el) => openWebMessage(el.dataset.id, el.dataset.tab),
 });
 
 
@@ -15172,7 +17343,15 @@ function activateView(name) {
   $('#owner').hidden = name !== 'owner';
   $('#steward').hidden = name !== 'steward';
   document.documentElement.classList.toggle('steward-page', name === 'steward');
-  $('.skip').href = name === 'steward' ? '#steward-main' : '#main';
+  $('.skip').href = name === 'steward' ? '#steward-main' : name === 'owner' ? '#owner' : '#main';
+  $('.skip').onclick = name === 'visitor' ? null : event => {
+    event.preventDefault();
+    const target = name === 'owner' ? $('#sd-main') || $('#owner-view') || $('#signin') : $('#steward-main');
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'start'});
+  };
   if (name === 'visitor') {
     $('#owner').innerHTML = '';
     board = null;
@@ -15185,7 +17364,14 @@ async function navigate(first = false) {
     (portable && location.hash.startsWith('#steward'))
   ) {
     if (modal.open) closeModal();
-    if (activeView !== 'steward') {
+    if (location.hash.startsWith('#steward-reply/')) {
+      activateView('steward');
+      $('#owner').innerHTML = '';
+      board = null;
+      showStewardResponse(location.hash.slice('#steward-reply/'.length));
+      return;
+    }
+    if (activeView !== 'steward' || !$('#steward-brief')) {
       activateView('steward');
       $('#owner').innerHTML = '';
       board = null;
@@ -15338,10 +17524,10 @@ function startApp() {
       await refreshReplies();
       return;
     }
-    if (activeView === 'steward' && !portable) {
+    if (activeView === 'steward' && !portable && $('#steward-brief')) {
       try {
         const updated = await request('/website-contact');
-        if (activeView === 'steward') applyWebContact(updated);
+        if (activeView === 'steward' && $('#steward-brief')) applyWebContact(updated);
       } catch {}
       return;
     }

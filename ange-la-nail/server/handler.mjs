@@ -35,7 +35,7 @@ import {
   resetCustomerPassword,
 } from './auth.mjs';
 import { fingerprint } from './identity.mjs';
-import { sendProject, editWebsite, websiteInbox, publicWebsiteContact } from './projects.mjs';
+import { sendProject, receiveProjectReply, editWebsite, websiteInbox, publicWebsiteContact } from './projects.mjs';
 import { renderSite } from '../build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -326,9 +326,13 @@ export function createHandler(
         const result = await writeWebsite((tx) => sendProject(tx, body, clock()));
         return json(res, result, 201);
       }
+      if (path === '/api/website-response') {
+        await limit(ip, 'web-response', 10);
+        return json(res, await writeWebsite((tx) => receiveProjectReply(tx, body, clock())), 201);
+      }
       if (path === '/api/admin/website') {
-        await writeWebsite((tx) => editWebsite(tx, body, clock()));
-        return json(res, await dashboard());
+        const result = await writeWebsite((tx) => editWebsite(tx, body, clock()));
+        return json(res, { ...(await dashboard()), ...result });
       }
       if (path === '/api/metrics') {
         await limit(ip, 'metrics', 90);

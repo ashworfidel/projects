@@ -19,7 +19,15 @@ function activateView(name) {
   $('#owner').hidden = name !== 'owner';
   $('#steward').hidden = name !== 'steward';
   document.documentElement.classList.toggle('steward-page', name === 'steward');
-  $('.skip').href = name === 'steward' ? '#steward-main' : '#main';
+  $('.skip').href = name === 'steward' ? '#steward-main' : name === 'owner' ? '#owner' : '#main';
+  $('.skip').onclick = name === 'visitor' ? null : event => {
+    event.preventDefault();
+    const target = name === 'owner' ? $('#sd-main') || $('#owner-view') || $('#signin') : $('#steward-main');
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'start'});
+  };
   if (name === 'visitor') {
     $('#owner').innerHTML = '';
     board = null;
@@ -32,7 +40,14 @@ async function navigate(first = false) {
     (portable && location.hash.startsWith('#steward'))
   ) {
     if (modal.open) closeModal();
-    if (activeView !== 'steward') {
+    if (location.hash.startsWith('#steward-reply/')) {
+      activateView('steward');
+      $('#owner').innerHTML = '';
+      board = null;
+      showStewardResponse(location.hash.slice('#steward-reply/'.length));
+      return;
+    }
+    if (activeView !== 'steward' || !$('#steward-brief')) {
       activateView('steward');
       $('#owner').innerHTML = '';
       board = null;
@@ -185,10 +200,10 @@ function startApp() {
       await refreshReplies();
       return;
     }
-    if (activeView === 'steward' && !portable) {
+    if (activeView === 'steward' && !portable && $('#steward-brief')) {
       try {
         const updated = await request('/website-contact');
-        if (activeView === 'steward') applyWebContact(updated);
+        if (activeView === 'steward' && $('#steward-brief')) applyWebContact(updated);
       } catch {}
       return;
     }

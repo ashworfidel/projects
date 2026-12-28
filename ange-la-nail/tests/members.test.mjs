@@ -867,3 +867,91 @@ test('Steward’s Facebook link is separate from the salon, validates page URLs 
   );
   assert.deepEqual((await f.call('website-contact')).data, { phone });
 });
+
+test('Steward can add leads, schedule work and privately capture a one-use response', async (t) => {
+  const f = await launch(t);
+  const owner = await f.auth(null);
+  const update = (data) => owner.call('admin/website', data);
+  const incoming = websiteBrief({ action: 'add', source: 'WhatsApp' });
+  assert.equal((await f.call('admin/website', incoming)).status, 401);
+  const result = await update(incoming);
+  assert.equal(result.status, 200);
+  const [record] = result.data.web.messages;
+  const { id, reference } = record;
+  assert.equal(record.tracking.source, 'WhatsApp');
+  assert.equal((await update(incoming)).data.web.messages.length, 1);
+  const plan = { action:'plan', id, version:1, stage:'quoted', followUp:'2027-01-05',
+    quote:'260.75', currency:'USD', nextStep:'Confirm a time' };
+  for(const invalid of [{quote:'-1'}, {quote:'1.0001'}, {currency:'???'}, {followUp:'2027-02-30'}, {stage:'bogus'}])
+    assert.equal((await update({...plan,...invalid})).status,400);
+  assert.equal((await update(plan)).status,200);
+  assert.equal((await update(plan)).status,409);
+  const text = 'Only Steward can see this note.';
+  assert.equal((await update({action:'entry',kind:'note',id,version:2,text})).status,200);
+  const save = {action:'entry',kind:'sent',channel:'WhatsApp',id,version:3,text:'Can we talk tomorrow?'};
+  const sent = await update(save);
+  assert.equal(sent.data.web.messages[0].tracking.firstContact,f.now);
+  const invitation = await update({ action:'invite', id, version:4 });
+  const token = invitation.data.replyToken;
+  assert.match(token,/^[A-Za-z0-9_-]{43}$/);
+  assert.ok(!JSON.stringify(f.store.record('web-enquiries',id)).includes(token));
+  assert.ok(!Object.hasOwn(invitation.data.web.messages[0].tracking,'invite'));
+  const reply = { token, reference, choice:'Request a call', text:'Tomorrow works for me.' };
+  const submit = (extra = {}) => f.call('website-response',{...reply,...extra});
+  assert.equal((await submit({token:undefined})).status,400);
+  assert.equal((await submit({token:freshToken()})).status,404);
+  assert.equal((await submit({choice:'Not a real choice'})).status,400);
+  assert.equal((await submit({text:'  '})).status,400);
+  f.advance();
+  const responses=await Promise.all([submit(),submit()]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[201,404]);
+  assert.deepEqual(responses.find(r=>r.status===201).data,{received:true});
+  const inbox=(await owner.call('admin/dashboard')).data.web;
+  const info=inbox.messages[0].tracking;
+  assert.equal(info.pending,true);
+  assert.equal(info.events.length,4);
+  assert.equal(info.events.at(-1).channel,'Website');
+  assert.equal(info.events.at(-1).choice,reply.choice);
+  assert.equal(info.followUp,plan.followUp);
+  assert.equal(info.quote,260.75);
+  assert.equal((await update({...save,version:5})).status,409);
+  for(const route of ['website-contact','site']){
+    const data = JSON.stringify((await f.call(route)).data);
+    for(const secret of [text,token,reply.text,plan.nextStep]) assert.ok(!data.includes(secret));
+  }
+  const done = await update({...plan,stage:'won',version:6});
+  assert.equal(done.status,200);
+  assert.equal(done.data.web.messages[0].tracking.followUp,undefined);
+  assert.equal(done.data.web.messages[0].tracking.pending,false);
+  await f.stop();
+  await f.start();
+  assert.equal(f.store.record('web-enquiries',id).tracking.stage,'won');
+  assert.equal(f.store.record('web-enquiries',id).tracking.events[1].text,text);
+});
+test('A reply link can be replaced, revoked, archived or expired without granting public read access', async (t) => {
+  const f=await launch(t),owner=await f.auth(null);
+  const publicForm=await f.call('website-enquiry',websiteBrief({tracking:{stage:'won'},source:'Phone'}));
+  const [row]=(await owner.call('admin/dashboard')).data.web.messages;
+  assert.deepEqual(row.tracking,{source:'Website'});
+  let version=1;
+  const change=async (action,status)=>{
+    const res=await owner.call('admin/website',{id:row.id,version:version++,action,status});
+    assert.equal(res.status,200);
+    return res.data.replyToken;
+  };
+  const verify=async token=>{
+    const result=await f.call('website-response',{reference:publicForm.data.reference,token,choice:'Interested',text:'Yes'});
+    assert.equal(result.status,404);
+  };
+  const first=await change('invite'),second=await change('invite');
+  await verify(first);
+  await change('revoke');
+  await verify(second);
+  const third=await change('invite');
+  await change('status','archived');
+  await change('status','restore');
+  await verify(third);
+  const fourth=await change('invite');
+  f.now+=14*86400000;
+  await verify(fourth);
+});

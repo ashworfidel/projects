@@ -25,6 +25,9 @@ function stewardQueries(db) {
       checkInbox(bucket);
       return (await run('SELECT * FROM steward.enquiries')).rows.map(convert);
     },
+    async projectByReference(reference) {
+      return convert((await run('SELECT * FROM steward.enquiries WHERE reference=$1', [reference])).rows[0]);
+    },
     async put(bucket, id, entry) {
       if (bucket === 'web-settings' && id === 'contact') {
         await run('UPDATE steward.contact SET phone=$1, facebook=$2, email=$3, version=$4 WHERE id=1', [
@@ -38,9 +41,9 @@ function stewardQueries(db) {
       checkInbox(bucket);
       await run(
         `INSERT INTO steward.enquiries
-          (id, reference, name, phone, business, website_type, timing, brief, status, version, created_at, expires_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-         ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, version=EXCLUDED.version`,
+          (id, reference, name, phone, business, website_type, timing, brief, status, version, created_at, expires_at, tracking)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status, version=EXCLUDED.version, tracking=EXCLUDED.tracking`,
         [
           id,
           entry.reference,
@@ -54,6 +57,7 @@ function stewardQueries(db) {
           entry.version,
           new Date(entry.created),
           new Date(entry.expires),
+          entry.tracking || {},
         ],
       );
     },

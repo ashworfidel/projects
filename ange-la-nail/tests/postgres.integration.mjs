@@ -483,6 +483,22 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     assert.equal((await a.call('/api/admin/website', edited, auth.cookie)).status, 200);
     assert.equal((await b.call('/api/admin/website', edited, auth.cookie)).status, 409);
     assert.equal((await web.record('web-enquiries', message.id)).status, 'contacted');
+    const step = await a.call('/api/admin/website', {
+      action: 'plan', stage: 'quoted', id: message.id, version: 2, quote: '235.50', currency: 'USD',
+      followUp: '2027-01-14', nextStep: 'Review site photos',
+    }, auth.cookie);
+    assert.equal(step.status, 200);
+    const invite = await b.call('/api/admin/website', { action:'invite', id:message.id, version:3 }, auth.cookie);
+    const answer = { reference:message.reference, token:invite.data.replyToken, choice:'Interested', text:'I have photos ready' };
+    const replies = await Promise.all([a,b].map(app=>app.call('/api/website-response',answer)));
+    assert.deepEqual(replies.map(r=>r.status).sort(),[201,404]);
+    const stored = await web.record('web-enquiries', message.id);
+    assert.equal(stored.tracking.quote,235.5);
+    assert.equal(stored.tracking.followUp,'2027-01-14');
+    assert.equal(stored.tracking.events.at(-1).text,answer.text);
+    assert.equal(stored.tracking.invite,undefined);
+    assert.equal(stored.version,5);
+    assert.equal((await salon.records('web-enquiries')).length,0);
     assert.equal(
       (
         await a.call(

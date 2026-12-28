@@ -29,6 +29,11 @@ for (const name of [
   'openReviewCenter',
   'renderSteward',
   'showWebInbox',
+  'showWebOverview',
+  'showWebList',
+  'showWebInsights',
+  'showWebFollowUps',
+  'showStewardResponse',
 ])
   assert.ok(page.includes('function ' + name + '('));
 assert.ok(!page.includes('AUTHENTICATOR.key') && !page.includes('STUDIO_MFA_KEY'));

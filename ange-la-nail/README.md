@@ -4,9 +4,9 @@ One person can run the website, designer, prices, requests, calendar, rewards, r
 
 ## Live website
 
-The [salon](https://ange-la-nail.vercel.app/), [owner dashboard](https://ange-la-nail.vercel.app/admin), [Steward’s form](https://ange-la-nail.vercel.app/steward) and [Steward’s inbox](https://ange-la-nail.vercel.app/admin?tab=web) run from the `ange-la-nail/` folder of `ashworfidel/projects`. Run studio commands inside that folder. See the [hosting checklist](HOSTING.md).
+The [salon](https://ange-la-nail.vercel.app/), [owner dashboard](https://ange-la-nail.vercel.app/admin), [Steward’s form](https://ange-la-nail.vercel.app/steward) and [Steward dashboard](https://ange-la-nail.vercel.app/admin?tab=web) run from the `ange-la-nail/` folder of `ashworfidel/projects`. Run studio commands inside that folder. See the [hosting checklist](HOSTING.md).
 
-Online and Mac data are separate. Enter your public contacts on the **online dashboard**. Salon details belong in [Settings](https://ange-la-nail.vercel.app/admin?tab=settings). Steward’s WhatsApp number, public email and Facebook page belong in **Steward’s inbox → Contact icons**. Each icon appears only after you save the corresponding detail. A configured phone number is public through its link.
+Online and Mac data are separate. Enter your public contacts on the **online dashboard**. Salon details belong in [Settings](https://ange-la-nail.vercel.app/admin?tab=settings). Steward’s WhatsApp number, public email and Facebook page belong in [Steward’s contact icons](https://ange-la-nail.vercel.app/admin?tab=web&view=contacts). Each icon appears only after you save the corresponding detail. A configured phone number is public through its link.
 
 ## Quick links on this Mac
 
@@ -14,7 +14,7 @@ After you open **Start Studio.command**, use these links.
 
 - [Salon footer](http://127.0.0.1:4173/#footer) · **Studio by appointment** and **Home visits available** open the calendar flow with the visit type selected. Each option follows the availability settings.
 - [Salon contacts](http://127.0.0.1:4173/admin?tab=settings) · In **Contact & social links**, enter a WhatsApp number and paste a full Facebook page link. You can also add Instagram and email. Try the preview, then choose **Save settings**.
-- [Steward’s inbox and contacts](http://127.0.0.1:4173/admin?tab=web) · Enter Steward’s own WhatsApp number, public email or Facebook page and choose **Save contact**. New requests appear under **Website enquiries** at the top of this screen.
+- [Steward dashboard and contacts](http://127.0.0.1:4173/admin?tab=web) · Select **Contact icons**, enter the public details and choose **Save contact icons**. New requests appear in **Enquiries**.
 - [Steward’s form](http://127.0.0.1:4173/steward#steward-brief) · No account is needed to send an enquiry.
 
 A blank contact field hides its icon. For a Liberian number you can enter the local number starting with 0 or include +231. Links to WhatsApp open a chat. The person using it chooses when to send the message.
@@ -34,11 +34,17 @@ Use [Node.js](https://nodejs.org/) 24 for the project. The local launcher also a
 
 Select **Talk to Steward** in the salon footer or open [Steward’s page](http://127.0.0.1:4173/steward). The page uses the banner “Show your idea to the world.” Visitors can explore the salon example and request a booking website, business website, shop, portfolio or other project.
 
-1. In the [owner dashboard](http://127.0.0.1:4173/admin), choose **Steward’s inbox** (**Steward** on a phone). Under **Contact icons**, enter **Steward’s WhatsApp number**, **Steward’s public email** and optionally **Steward’s Facebook page**. Choose **Save contact**. Choose **View page** to verify it. This changes only Steward’s page. Enter the salon number separately under **Settings**.
-2. WhatsApp and email icons appear beside **Tell me about your idea**. Leave a field blank to hide its icon. An email icon opens the visitor’s email app with your public address filled in. Visitors can still send a brief with **Send enquiry**. They need a name, WhatsApp number and short description. Email and a customer account are unnecessary.
-3. Open **Steward’s inbox** to see new messages. A shortcut appears in **Appointments** when new briefs arrive. Search by name, phone, project or reference. The site shows a reference to the sender. The same reference appears on the owner’s copy. Anyone with owner access can read these enquiries. Keep the dashboard login private.
-4. Open a brief and choose **First reply**, **Plan a call** or **Follow up** in the reply assistant. Edit the draft and choose **Reply on WhatsApp**. Use your own WhatsApp account and tap **Send**. No message is sent automatically. Select **Mark contacted** after replying. **Archive** moves a brief out of Open and **Reopen** returns it to New. The inbox shows a brief for 180 days from submission. Older records are pruned on subsequent use. Private backups may contain an older copy.
-5. With a number saved, visitors can choose **Preview for WhatsApp** before submitting. **Send enquiry** saves the brief and gives it a reference. **Open WhatsApp** then offers a copy of that brief and reference for the visitor to send. Messages sent through the contact icons go directly to the selected app. Only form submissions appear in the website inbox.
+Use the [live Steward dashboard](https://ange-la-nail.vercel.app/admin?tab=web) with your studio owner password and authenticator. The salon and Steward share one owner login. Anyone with that login can see client information in both workspaces. Select **Salon dashboard** to return to bookings.
+
+1. Open **Contact icons**. Enter Steward’s own WhatsApp number, public email and optional Facebook page. Choose **Save contact icons** and then **View page**. WhatsApp and email appear beside **Tell me about your idea** when configured. Clear a field and save to hide its icon.
+2. **Send enquiry** saves a brief and shows the visitor a reference. No account is needed. Visitors can send a copy on WhatsApp. Direct contact icons open the selected app. For enquiries that start outside the site, choose **Add enquiry** and select the source.
+3. **Overview** highlights new enquiries, unanswered replies, follow-ups due and projects won. Open **Enquiries** to search a name, number, reference, message or note. You can filter by status, website type and source.
+4. In **Reply**, choose a suggested message or write your own. **Create link** adds a private one-use response link to the draft. It lasts up to 14 days or until the enquiry expires. Only share it with that client. Replacing or disabling the link stops the old one working. The link accepts a reply and gives no access to the brief or notes.
+5. Choose **Reply on WhatsApp**, check the account and tap **Send** in WhatsApp. Back in Steward, check the draft matches what you sent, then select **Mark contacted** or **Log sent reply**. Messages sent through WhatsApp do not sync automatically. Use **Log update** for a client response, a sent message or a private note. Replies submitted through a link appear automatically. Open **History** to see updates.
+6. In **Plan**, change the stage, enter a USD or LRD quote, set a next step and choose a reminder date. Select **Save plan**. Reminders appear on **Follow-ups** and **Overview**. Won and closed projects clear reminders and outstanding links. **Archive** also disables links. Use the **Archived** filter and **Restore enquiry** to bring a record back.
+7. **Insights** groups enquiries by the date they arrived. It shows project requests, client responses, time to first logged contact, win rate and quoted value for won projects by currency. A quote does not establish that payment was received.
+
+Enquiries and history stay visible for 180 days from the original submission. New submissions clear expired entries. Private backups may contain older copies.
 
 ## Signing in for the first time
 

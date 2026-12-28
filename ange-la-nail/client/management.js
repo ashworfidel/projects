@@ -69,7 +69,7 @@ function showOwnerGuide() {
     [
       'web',
       'Set up Steward’s website enquiries',
-      'Save Steward’s own WhatsApp number and Facebook page here. Open the project inbox to see saved briefs and reply to clients.',
+      'Open Steward’s dashboard. Choose Contact icons for WhatsApp, email and Facebook. Use Enquiries to read requests and plan replies.',
     ],
   ];
   $('#owner-view').innerHTML =

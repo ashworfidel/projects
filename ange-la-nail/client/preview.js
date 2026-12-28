@@ -26,7 +26,7 @@ function demoRequest(endpoint, input = {}) {
     previewMemory = demo;
   };
   const web = (demo.web ||= { profile: { phone: '', version: 0 }, messages: [] });
-  web.messages = web.messages.filter((m) => m.created + 180 * 86400000 > Date.now());
+  web.messages = web.messages.filter((m) => m.created + enquiryLifetime > Date.now());
   const board = () => ({ ...calendarBounds(demo.config), config: demo.config, visits, web });
   if (route.startsWith('/admin/')) check(demoSession, 'Open the preview dashboard.', 401);
   switch (route) {
@@ -46,20 +46,36 @@ function demoRequest(endpoint, input = {}) {
       persist();
       return { received: true, reference: item.reference };
     }
+    case '/website-response': {
+      const entry = web.messages.find((m) => m.reference === input.reference);
+      const updated = acceptWebsiteResponse(entry, input, input.token, Date.now());
+      Object.assign(entry, updated);
+      persist();
+      return { received: true };
+    }
     case '/admin/website': {
+      let result = {};
       if (input.action === 'contact')
         web.profile = {
           ...parseWebContact(input, web.profile),
           version: web.profile.version + 1,
         };
-      else {
+      else if (input.action === 'add') {
+        let entry = web.messages.find((m) => m.key === input.key);
+        if (!entry) {
+          entry = { ...parseProject(input), tracking: { source: manualSource(input.source) },
+            id, key: input.key, created: Date.now(), version: 1, reference: id.slice(0, 8).toUpperCase(), status: 'new' };
+          web.messages.unshift(entry);
+        }
+        result = { reference: entry.reference };
+      } else {
         const item = web.messages.find((m) => m.id === input.id);
         check(item, 'This message is no longer available.');
-        item.status = input.status;
-        item.version++;
+        if (input.action === 'invite') result.replyToken = randomKey() + randomKey().slice(0, 11);
+        Object.assign(item, changeProject(item, input, Date.now(), result.replyToken));
       }
       persist();
-      return board();
+      return { ...board(), ...result };
     }
     case '/site':
       return publicData(config, visits);

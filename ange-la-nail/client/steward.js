@@ -15,9 +15,7 @@ const stewardGreeting = () =>
   'Hi Steward, I saw the ' + site.studio.name + ' website. Could we discuss a website for my project?';
 let stewardContact = {},
   receivedProject = null,
-  caseNumber = 0,
-  webSearch = '',
-  webFilter = 'all';
+  caseNumber = 0;
 const examples = [
   [
     'A welcoming homepage',
@@ -253,226 +251,35 @@ modal.addEventListener('keydown', (e) => {
   }
 });
 
-const webLabels = { new: 'New', contacted: 'Contacted', archived: 'Archived' };
-const stewardDate = (timestamp) =>
-  new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: board.config.studio.timeZone,
-  }).format(timestamp);
-function showWebInbox() {
-  const web = board.web || { profile: { phone: '', version: 0 }, messages: [] },
-    profile = web.profile;
-  if (web.unavailable) {
-    $('#owner-view').innerHTML = `<div class="owner-card"><h2>Project inbox offline</h2>
-      <p class="owner-sub">We couldn’t connect to Steward’s database. Salon bookings are still available.</p>
-      <button type="button" class="btn small" data-act="refresh-owner">Try again ${icon('right', 17)}</button></div>`;
-    return;
-  }
-  $('#owner-view').innerHTML = `<section class="owner-card st-inbox">
-    <div class="st-owner-top"><h2>Website enquiries</h2>
-      <a href="${stewardHome()}" ${portable ? '' : 'target="_blank" rel="noopener"'} class="link">View page ${icon('upRight', 15)}</a>
-    </div>
-    <p class="hint">${
-      portable
-        ? 'Preview messages are visible to anyone using this browser. Use sample details only.'
-        : 'Submitted forms stay here for 180 days. Open a brief to prepare a reply. Direct messages go to WhatsApp, email or Facebook.'
-    }</p>
-    <label class="search-field">${icon('search', 17)}<input id="web-search" type="search" aria-label="Search website enquiries" maxlength="120" autocomplete="off" placeholder="Name, phone, project or reference" value="${esc(webSearch)}"></label>
-    <div id="web-list"></div>
-  </section>
-  <section class="owner-card st-owner">
-    <p class="eyebrow">Steward · Web design</p><h2>Contact icons</h2>
-    <p class="owner-sub">Your WhatsApp and email icons appear beside “Tell me about your idea”. Use a public email address. Leave a field blank to hide its icon. The salon has separate settings.</p>
-    <form id="steward-contact">
-      <label class="field">Steward’s WhatsApp number<input name="phone" maxlength="28" autocomplete="off" type="tel" value="${esc(profile.phone)}" placeholder="+231"></label>
-      <label class="field">Steward’s public email<input name="email" type="email" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(profile.email || '')}" placeholder="hello@example.com"></label>
-      <label class="field">Steward’s Facebook page<input name="facebook" type="url" maxlength="250" autocomplete="off" value="${esc(profile.facebook || '')}" placeholder="https://www.facebook.com/…"></label>
-      <button type="submit" class="btn small">Save contact ${icon('check', 17)}</button>${errorArea}
-      ${contactPreview('Contact icon preview')}
-    </form></section>`;
-  $('#web-search').oninput = (event) => {
-    webSearch = event.target.value;
-    renderWebMessages();
-  };
-  const form = $('#steward-contact');
-  previewContacts(form, stewardGreeting(), stewardChannels);
-  form.oninput = (event) => (event.target.dataset.dirty = 'yes');
-  form.onsubmit = (e) =>
-    submitTask(e, async (data) => {
-      const contact = parseWebContact(data);
-      if (
-        profile.phone &&
-        !contact.phone &&
-        !(await ask(
-          'Hide Steward’s number?',
-          'Visitors will still be able to use the website enquiry form.',
-          'Hide number',
-        ))
-      )
-        return;
-      await updateWeb(
-        { action: 'contact', version: profile.version, ...contact },
-        contact.phone || contact.facebook || contact.email
-          ? 'Steward’s contact saved'
-          : profile.phone && !profile.facebook && !profile.email
-            ? 'Steward’s number is hidden'
-            : 'Steward’s contact links are hidden',
-      );
-    });
-  renderWebMessages();
-}
-function renderWebMessages() {
-  const digits = webSearch.trim().replace(/[\s().+-]/g, '');
-  const phoneSearch = /^\d{4,}$/.test(digits) ? digits.replace(/^0(?=[578])/, '231') : '';
-  const entries = (board.web?.messages || []).filter(
-    (m) =>
-      (phoneSearch && m.phone.includes(phoneSearch)) ||
-      matchesWords(
-        [m.name, m.business, m.phone, m.reference, projectLabel(m.type), m.brief].join(' '),
-        webSearch,
-      ),
-  );
-  const list = $('#web-list');
-  if (!list) return;
-  const subset = (key) =>
-    entries.filter((item) => (key === 'all' ? item.status !== 'archived' : item.status === key));
-  const chosen = subset(webFilter).sort(
-    (a, b) => Number(b.status === 'new') - Number(a.status === 'new') || b.created - a.created,
-  );
-  list.innerHTML = `<div class="st-filter">${Object.entries({ all: 'Open', ...webLabels })
-    .map(
-      ([key, label]) =>
-        `<button type="button" class="link" data-act="web-filter" data-id="${key}" ${pressed(webFilter === key)}>${label} · ${subset(key).length}</button>`,
-    )
-    .join('')}</div>
-  ${
-    chosen
-      .map(
-        (
-          m,
-        ) => `<button class="st-enquiry" type="button" data-act="web-message" data-id="${m.id}" data-status="${m.status}"><span><small>${esc(stewardDate(m.created))} · ${projectLabel(m.type)} · ${esc(m.reference)}</small>
-    <strong>${esc(m.name)}${m.business ? ' · ' + esc(m.business) : ''}</strong>
-    <span>${esc(m.brief)}</span></span><b>${webLabels[m.status]}</b>${icon('next', 16)}</button>`,
-      )
-      .join('') ||
-    `<div class="empty" role="status"><h3>${webSearch.trim() ? 'No matching enquiries' : webFilter === 'all' ? 'No open enquiries' : 'No ' + webLabels[webFilter].toLowerCase() + ' enquiries'}</h3>
-    <p>${webSearch.trim() ? 'Try another search or filter.' : 'New website briefs will appear here when visitors select Send enquiry.'}</p></div>`
-  }`;
-}
-async function updateWeb(body, noticeText) {
-  const form = $('#steward-contact');
-  const next = await request('/admin/website', body);
-  if (activeView !== 'owner') return;
-  // Keep unsaved contact details when handling a project in the same view.
-  const drafts = body.action === 'status' && form ? $$('input[data-dirty]', form) : [];
-  applyBoard(next);
-  if (form?.isConnected) {
-    if (modal.open) closeModal();
-    renderOwner();
-    for (const draft of drafts) {
-      const input = $('#steward-contact').elements.namedItem(draft.name);
-      input.value = draft.value;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+// A client can send a private response without viewing the owner's tracking data.
+function showStewardResponse(key) {
+  const valid = /^([A-F0-9]{8})\/([a-zA-Z0-9_-]{43})$/.exec(key);
+  document.title = 'Reply to Steward';
+  $('#steward').innerHTML = `<main id="steward-main" class="sd-response" tabindex="-1">
+    <div><a class="st-brand" href="${stewardHome()}">${stewardMark()}</a>
+    <div class="sd-answer-card">${valid ? `<p class="st-overline">Website enquiry · ${valid[1]}</p>
+    <h1>Reply to <em>Steward.</em></h1>
+    <p>What would you like to do next?</p>
+    <form class="stack" id="sd-answer">
+      <fieldset><legend class="sr">Your response</legend><div class="sd-choices">${answerTypes.map((label) =>
+        `<label><input type="radio" required name="choice" value="${esc(label)}"><span>${esc(label)}</span></label>`).join('')}</div></fieldset>
+      <label class="field">Your message<textarea required name="text" maxlength="1200" rows="5" placeholder="Tell Steward what would work for you…"></textarea></label>
+      <p class="hint">Only the website owner can read this reply. It stays with your original enquiry until it expires. This link works once.</p>
+      ${errorArea}<button type="submit" class="st-primary">Send reply ${icon('right',18)}</button>
+    </form>` : '<h1>Link incomplete</h1><p>Open the full link from Steward or ask for a new one.</p>'}</div>
+    <a href="${stewardHome()}" class="sd-back">${icon('left',17)} Back to Steward</a></div>
+  </main>`;
+  window.scrollTo({top:0,behavior:'instant'});
+  if (!valid) return;
+  $('#sd-answer').onsubmit = event => submitTask(event, async data => {
+    await request('/website-response', { ...data, reference: valid[1], token: valid[2] });
+    if (!$('#sd-answer')) return;
+    history.replaceState(null, '', portable ? '#steward' : '/steward');
+    $('.sd-answer-card').innerHTML = `<div role="status"><p class="st-overline">${icon('check')} Reply received</p>
+      <h1 tabindex="-1">Thank you.</h1><p>${portable ? 'This sample reply was saved in this browser.' : 'Steward will see your reply alongside your website enquiry.'}</p></div>`;
+    $('.sd-answer-card h1').focus();
+    if (portable) {
+      for (const link of $$('.sd-response a')) link.onclick = () => navigate();
     }
-  }
-  toast(noticeText);
+  });
 }
-function replySuggestions(item) {
-  const hello = 'Hi ' + item.name.trim().split(/\s+/)[0] + ', it’s Steward. ';
-  const project = item.business ? ' for ' + item.business : '';
-  const question = {
-    shop: 'How many products will you start with, and how should customers pay?',
-    booking: 'What services and appointment times should people be able to book?',
-    business: 'Which services would you like to feature first?',
-    portfolio: 'Which projects or photos would you like to showcase?',
-    custom: 'What’s the most important thing visitors should be able to do on your site?',
-  }[item.type];
-  return {
-    'First reply': hello + 'Thanks for getting in touch about your website' + project + '. ' + question,
-    'Plan a call':
-      hello + 'I’ve read your website brief' + project + '. What day and time would work for a short call?',
-    'Follow up':
-      hello +
-      'I’m following up on your website' +
-      project +
-      '. Are you still interested, or has anything changed since you sent the brief?',
-  };
-}
-function openWebMessage(id) {
-  const item = board.web.messages.find((m) => m.id === id);
-  if (!item) return toast('Refresh to see the latest enquiries.');
-  const suggestions = replySuggestions(item);
-  const initial = item.status === 'contacted' ? 'Follow up' : 'First reply';
-  openModal(
-    'compact st-inquiry-card',
-    `${closeButton()}<p class="eyebrow">Website enquiry · ${esc(item.reference)}</p>
-    <h2 id="modal-title">${esc(item.name)}</h2>
-    <div class="visit-tags"><span>${webLabels[item.status]}</span><span>${esc(stewardDate(item.created))}</span></div>
-    <dl class="visit-facts"><div><dt>Website</dt><dd>${projectLabel(item.type)}</dd></div>${item.business ? `<div><dt>Business</dt><dd>${esc(item.business)}</dd></div>` : ''}<div><dt>Timing</dt><dd>${esc(item.timing)}</dd></div>
-    <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div></dl>
-    <p class="st-readout">${esc(item.brief)}</p>
-    <div class="st-reply">
-      <div class="between"><strong>${icon('spark', 17)} Reply assistant</strong>
-        <select id="web-suggestion" aria-label="Choose a reply">${options(Object.keys(suggestions), initial)}</select>
-      </div>
-      <label class="field">Your message<textarea rows="4" maxlength="1000" id="web-reply">${esc(suggestions[initial])}</textarea></label>
-      <div class="buttons">
-        <a class="btn small" id="web-whatsapp" target="_blank" rel="noopener noreferrer">${icon('whatsapp', 18)} Reply on WhatsApp</a>
-        <button type="button" class="link" id="copy-web-reply">${icon('copy', 16)} Copy</button>
-      </div>
-      <p class="hint">Edit the draft, open WhatsApp and tap Send. Make sure you are using Steward’s WhatsApp account.</p>
-    </div>
-    <div class="buttons">
-      ${item.status === 'new' ? `<button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="contacted">${icon('check', 16)} Mark contacted</button>` : ''}
-      <button type="button" class="link" data-act="web-status" data-id="${item.id}" data-status="${item.status === 'archived' ? 'new' : 'archived'}">${item.status === 'archived' ? 'Reopen' : 'Archive'}</button></div>
-    ${item.status === 'new' ? '<p class="hint">After you send your reply, choose Mark contacted.</p>' : ''}`,
-  );
-  const field = $('#web-reply'),
-    select = $('#web-suggestion');
-  const link = $('#web-whatsapp'),
-    copy = $('#copy-web-reply');
-  const drafts = { ...suggestions };
-  let selectedReply = initial;
-  const updateDraft = () => {
-    drafts[selectedReply] = field.value;
-    const text = field.value.trim();
-    copy.disabled = !text;
-    if (text) {
-      link.href = whatsLink(item.phone, text);
-      link.removeAttribute('aria-disabled');
-    } else {
-      link.removeAttribute('href');
-      link.setAttribute('aria-disabled', 'true');
-    }
-  };
-  field.oninput = updateDraft;
-  select.onchange = () => {
-    selectedReply = select.value;
-    field.value = drafts[selectedReply];
-    updateDraft();
-  };
-  copy.onclick = () => copyText(field.value.trim());
-  updateDraft();
-}
-Object.assign(actionMap, {
-  'web-filter': (el) => {
-    webFilter = el.dataset.id;
-    renderWebMessages();
-  },
-  'web-message': (el) => openWebMessage(el.dataset.id),
-  'web-status': async (el) => {
-    const item = board.web.messages.find((m) => m.id === el.dataset.id);
-    if (!item) return toast('Refresh to see the latest enquiries.');
-    el.disabled = true;
-    try {
-      await updateWeb(
-        { action: 'status', id: item.id, version: item.version, status: el.dataset.status },
-        'Enquiry updated',
-      );
-    } finally {
-      el.disabled = false;
-    }
-  },
-});

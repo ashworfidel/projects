@@ -33,6 +33,7 @@ export function renderSite(portable = false) {
     'shared/actions.mjs',
     'shared/search.mjs',
     'shared/projects.mjs',
+    'shared/tracking.mjs',
     ...(portable ? ['client/preview.js'] : []),
     'client/ui.js',
     'client/site.js',
@@ -45,6 +46,7 @@ export function renderSite(portable = false) {
     'client/analytics.js',
     'client/management.js',
     'client/steward.js',
+    'client/steward-dashboard.js',
     'client/main.js',
   ];
   const code = scripts
@@ -58,7 +60,7 @@ export function renderSite(portable = false) {
           .replace(/^export /gm, ''),
     )
     .join('\n');
-  let css = ['base', 'site', 'booking', 'admin', 'designer', 'members', 'management', 'steward']
+  let css = ['base', 'site', 'booking', 'admin', 'designer', 'members', 'management', 'steward', 'steward-dashboard']
     .map((name) => read('client/' + name + '.css'))
     .join('\n');
   if (portable)

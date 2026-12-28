@@ -92,7 +92,7 @@ function privacyScreen() {
     portable
       ? ''
       : `<h3>Website enquiries</h3>
-    <p>Project briefs go to Steward’s separate inbox in the owner dashboard. The site administrator can read them for 180 days. Choosing WhatsApp opens a draft without saving an enquiry in that inbox.</p>
+    <p>Steward’s dashboard holds website requests, replies, follow-ups and notes for 180 days from the original enquiry. People with owner access can read them. A private reply link lets you send one response. Opening WhatsApp creates a draft. Steward can record details from a chat manually.</p>
     <h3>Optional analytics</h3>
     <p>With permission we count visits using a random browser ID, broad referral source, approximate location from hosting, designs opened or saved and recognised nail searches. We never ask for GPS. These counts are kept for up to 90 days, separate from booking and request records.</p>
     <p>You can change this choice here. Booking, rewards and design requests work either way. Counties and preferences you choose to share with the studio may be counted in the owner’s reports.</p>
