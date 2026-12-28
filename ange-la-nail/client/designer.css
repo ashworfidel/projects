@@ -296,9 +296,6 @@
 .mobile-account {
   margin-top: 18px;
 }
-.nav-actions {
-  gap: 8px;
-}
 .account-button {
   position: relative;
   display: inline-flex;
@@ -319,41 +316,7 @@
   background: var(--wine);
   outline: 2px solid var(--white);
 }
-.nav-links {
-  gap: clamp(16px, 2.1vw, 40px);
-}
-.nav-links a:after {
-  display: none;
-}
-.nav-links a[aria-current] {
-  font-weight: 650;
-}
-.nav-links a:hover {
-  color: var(--wine);
-}
-#topbar .brand {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.nav-wrap:has(.wordmark.long) .nav-links {
-  display: none;
-}
-.nav-wrap:has(.wordmark.long) .menu-button {
-  display: inline-flex;
-}
-.nav-wrap:has(.wordmark.long) .brand {
-  max-width: 55%;
-}
-.nav-actions {
-  flex: none;
-}
 @media (max-width: 1080px) {
-  .nav-links {
-    display: none;
-  }
-  .menu-button {
-    display: inline-flex;
-  }
   .design-options {
     padding: 24px;
   }
@@ -451,17 +414,6 @@
   }
   .nav-wrap .brand {
     max-width: calc(100% - 177px);
-  }
-  .nav-wrap:has(.wordmark.long) .brand {
-    max-width: calc(100% - 172px);
-  }
-  .nav-wrap:has(.wordmark.long) .nav-book {
-    padding-inline: 12px;
-  }
-  .nav-wrap:has(.wordmark.long) .wordmark {
-    font-size: 18px;
-    overflow-wrap: anywhere;
-    line-height: 1.07;
   }
   .design-heading h2 {
     font-size: 36px;

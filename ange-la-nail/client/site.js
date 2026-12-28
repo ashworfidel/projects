@@ -52,13 +52,19 @@ function paintFeature(delta = 0) {
   $('#look-label').innerHTML =
     `<button class="featured-caption" type="button" data-act="look" data-id="${look.id}"><span class="eyebrow">Featured look</span><span class="featured-name">${esc(look.name)} ${icon('upRight', 17)}</span></button>${saveButton(look)}`;
 }
+function headerBrand(name) {
+  const short = name.replace(/\s+nail\s+studio$/i, '').trim();
+  const size = short.length > 20 ? 'extended' : short.length > 11 ? 'wide' : '';
+  return `${emblem()}<span class="salon-name ${size}"><span>${esc(short)}</span><small>Nail Studio</small></span>`;
+}
 function renderHeader() {
   const s = site.studio;
-  document.title = s.name + ' — Nail Studio';
+  document.title = /\bnail studio$/i.test(s.name) ? s.name : s.name + ' — Nail Studio';
   for (const a of $$('[data-brand]')) {
-    a.innerHTML = brand(s.name);
+    a.innerHTML = a.closest('#topbar') ? headerBrand(s.name) : brand(s.name);
     a.setAttribute('aria-label', s.name + ' home');
   }
+  $('.nav-socials').innerHTML = contactLinks(s);
   $('#hero-sub').textContent =
     'Custom nail art, manicures and pedicures, ' +
     (s.home && s.studio
@@ -483,7 +489,7 @@ function openMenu() {
       '.nav-links a:not([hidden])',
     )
       .map((a) => `<a href="${a.hash}" data-act="nav-link">${a.textContent} ${icon('upRight')}</a>`)
-      .join('')}<a href="#faq" data-act="nav-link">FAQs ${icon('upRight')}</a></nav>
+      .join('')}</nav>
     <div class="buttons"><button type="button" class="btn" data-act="book">${icon('calendar')} Book now</button></div>
     <div class="contact-channels">${contactLinks(site.studio)}</div>`,
   );

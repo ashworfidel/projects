@@ -689,12 +689,12 @@ dialog.compact .dismiss-dock ~ h2 {
   }
 }
 @media (min-width: 390px) and (max-width: 550px) {
-  .nav-wrap:not(:has(.long)) .nav-actions .search-button {
+  .nav-wrap:not(:has(.salon-name:is(.wide,.extended))) .nav-actions .search-button {
     display: inline-flex;
     width: 38px;
     margin-right: 0;
   }
-  .nav-wrap:not(:has(.long)) .nav-actions .account-button {
+  .nav-wrap:not(:has(.salon-name:is(.wide,.extended))) .nav-actions .account-button {
     width: 37px;
   }
 }

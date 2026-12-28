@@ -70,7 +70,7 @@ export function renderSite(portable = false) {
   return ({ data, nonce = '', origin = '', look = null, admin = false, steward = false }) => {
     const title = steward
       ? 'Steward — Website design & development'
-      : (look ? look.name + ' · ' : admin ? 'Studio dashboard · ' : '') + data.studio.name + ' — Nail Studio';
+      : (look ? look.name + ' · ' : admin ? 'Studio dashboard · ' : '') + data.studio.name + (/\bnail studio$/i.test(data.studio.name) ? '' : ' — Nail Studio');
     const desc = steward
       ? 'Show your idea to the world. Explore a working website and tell Steward about your business, booking platform, portfolio or shop.'
       : look
