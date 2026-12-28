@@ -64,7 +64,7 @@ function renderHeader() {
     a.innerHTML = a.closest('#topbar') ? headerBrand(s.name) : brand(s.name);
     a.setAttribute('aria-label', s.name + ' home');
   }
-  $('.nav-socials').innerHTML = contactLinks(s);
+  $('.nav-socials').innerHTML = contactLinks(s, '', false, ['instagram']);
   $('#hero-sub').textContent =
     'Custom nail art, manicures and pedicures, ' +
     (s.home && s.studio
@@ -491,7 +491,7 @@ function openMenu() {
       .map((a) => `<a href="${a.hash}" data-act="nav-link">${a.textContent} ${icon('upRight')}</a>`)
       .join('')}</nav>
     <div class="buttons"><button type="button" class="btn" data-act="book">${icon('calendar')} Book now</button></div>
-    <div class="contact-channels">${contactLinks(site.studio)}</div>`,
+    <div class="contact-channels">${contactLinks(site.studio, '', false, ['instagram'])}</div>`,
   );
 }
 function renderSiteContent() {
