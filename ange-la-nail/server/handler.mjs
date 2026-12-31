@@ -331,7 +331,8 @@ export function createHandler(
         return json(res, await writeWebsite((tx) => receiveProjectReply(tx, body, clock())), 201);
       }
       if (path === '/api/admin/website') {
-        const result = await writeWebsite((tx) => editWebsite(tx, body, clock()));
+        const zone = body.action === 'project' ? (await store.cfg()).studio.timeZone : undefined;
+        const result = await writeWebsite((tx) => editWebsite(tx, body, clock(), zone));
         return json(res, { ...(await dashboard()), ...result });
       }
       if (path === '/api/metrics') {

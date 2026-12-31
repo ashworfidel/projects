@@ -1,5 +1,6 @@
 // The design inbox has its own pool, login and schema. Never route a failed write to the salon.
 import { openPool } from './postgres.mjs';
+import { readDeliveries, storeDelivery } from './delivery-postgres.mjs';
 
 function stewardQueries(db) {
   const run = (sql, params = []) => db.query(sql, params);
@@ -12,7 +13,9 @@ function stewardQueries(db) {
     if (bucket !== 'web-enquiries') throw new Error('Unknown website record.');
   };
   return {
+    putDelivery: (previous, entry) => storeDelivery(run, previous, entry),
     async record(bucket, id) {
+      if (bucket === 'web-projects') return (await readDeliveries(run, id))[0];
       if (bucket === 'web-settings' && id === 'contact') {
         const row = (await run('SELECT phone, email, facebook, version FROM steward.contact WHERE id = 1')).rows[0];
         if (!row) throw new Error('Steward contact is missing.');
@@ -22,6 +25,7 @@ function stewardQueries(db) {
       return convert((await run('SELECT * FROM steward.enquiries WHERE id = $1', [id])).rows[0]);
     },
     async records(bucket) {
+      if (bucket === 'web-projects') return readDeliveries(run);
       checkInbox(bucket);
       return (await run('SELECT * FROM steward.enquiries')).rows.map(convert);
     },

@@ -977,6 +977,10 @@ async function syncSchedule() {
       prev.config.revision !== next.config.revision ||
       prev.web?.unavailable !== next.web?.unavailable ||
       prev.web?.profile.version !== next.web?.profile.version ||
+      prev.web?.projects?.length !== next.web?.projects?.length ||
+      next.web?.projects?.some(
+        (p, i) => p.id !== prev.web?.projects?.[i]?.id || p.version !== prev.web?.projects?.[i]?.version,
+      ) ||
       prev.web?.messages.length !== next.web?.messages.length ||
       next.web?.messages.some(
         (row, i) => row.id !== prev.web?.messages[i]?.id || row.version !== prev.web?.messages[i]?.version,

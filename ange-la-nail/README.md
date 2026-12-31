@@ -44,7 +44,16 @@ Use the [live Steward dashboard](https://ange-la-nail.vercel.app/admin?tab=web) 
 6. In **Plan**, change the stage, enter a USD or LRD quote, set a next step and choose a reminder date. Select **Save plan**. Reminders appear on **Follow-ups** and **Overview**. Won and closed projects clear reminders and outstanding links. **Archive** also disables links. Use the **Archived** filter and **Restore enquiry** to bring a record back.
 7. **Insights** groups enquiries by the date they arrived. It shows project requests, client responses, time to first logged contact, win rate and quoted value for won projects by currency. A quote does not establish that payment was received.
 
-Enquiries and history stay visible for 180 days from the original submission. New submissions clear expired entries. Private backups may contain older copies.
+Enquiries and their conversations stay visible for 180 days from the original submission. New submissions clear expired entries. Private backups may contain older copies.
+
+## Steward’s projects
+
+1. Mark an enquiry **Won** in **Plan**, then open [Projects](https://ange-la-nail.vercel.app/admin?tab=web&view=projects) and select the client. Returning to Won keeps the same project.
+2. Choose **Set agreed price**. Enter the final fee in USD or LRD and an optional target delivery date. A quote stays separate. For practice, select **Test project** before the first payment to keep the figures out of client totals.
+3. After receiving money, select **Record payment**. Enter the amount, date and method. A receipt reference helps catch duplicates. The balance updates after each save. **Void** corrects mistakes and keeps the original entry and reason. These controls only record money. They never charge a client or issue a refund.
+4. Complete each step from planning through delivery. Save feedback in a progress note. If work needs another pass, reopen the last step. Confirm delivery when you hand over the website. Any unpaid balance remains visible until you record the final payment.
+
+Projects, names, business details, notes and payment records stay available to the owner after an enquiry is archived or expires. The project does not copy the original chat, phone number or brief. Keep credentials and financial account details out of notes.
 
 ## Signing in for the first time
 

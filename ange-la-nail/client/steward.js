@@ -151,7 +151,7 @@ function projectForm() {
     </div>
     <label class="field">Your idea<textarea rows="4" name="brief" minlength="5" maxlength="1200" required placeholder="I run a small business and I’d like customers to…"></textarea></label>
     <label class="st-honey" aria-hidden="true">Leave blank<input tabindex="-1" name="companyLink" autocomplete="off"></label>
-    <p class="st-note">${icon('lock', 16)}<span>Send enquiry saves your brief in Steward’s inbox for 180 days. The site administrator can read it. Your number is for project replies only.</span></p>
+    <p class="st-note">${icon('lock', 16)}<span>Steward keeps your enquiry for 180 days and uses your number for replies. If you hire Steward, the owner keeps your name, project details and payment records separately.</span></p>
     ${errorArea}
     <div class="st-submit"><button class="st-primary" type="submit">Send enquiry ${icon('right', 20)}</button>
      <button id="steward-send-wa" class="st-by-wa" type="button" hidden>${icon('whatsapp', 19)} Preview for WhatsApp</button></div>

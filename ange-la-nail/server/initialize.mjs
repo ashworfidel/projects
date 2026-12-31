@@ -41,6 +41,7 @@ export async function initializeSteward(store, contact) {
     const prior = await conn.query("SELECT to_regnamespace('steward') AS existing");
     check(!prior.rows[0].existing, 'The steward schema already exists. No changes made.');
     await conn.query(readFileSync(new URL('../scripts/database/steward.sql', import.meta.url), 'utf8'));
+    await conn.query(readFileSync(new URL('../scripts/database/steward-projects.sql', import.meta.url), 'utf8'));
     if (contact?.phone || contact?.facebook || contact?.email) {
       const profile = parseWebContact(contact);
       await conn.query('UPDATE steward.contact SET phone=$1, facebook=$2, email=$3, version=1 WHERE id=1', [

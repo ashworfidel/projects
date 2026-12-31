@@ -33,6 +33,8 @@ for (const name of [
   'showWebList',
   'showWebInsights',
   'showWebFollowUps',
+  'showWebProjects',
+  'changeDelivery',
   'showStewardResponse',
 ])
   assert.ok(page.includes('function ' + name + '('));

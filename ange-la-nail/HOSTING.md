@@ -14,7 +14,8 @@ The existing Vercel project is **ange-la-nail**. Its two Supabase databases are 
 | --- | --- |
 | Supabase project `angelanail`, schema `nail_studio` | Studio settings, calendar, bookings, customers, owner sign-in, reviews, uploads and usage counts |
 | Supabase project `steward`, schema `steward` | Website contact links in `contact` and project briefs, response history, quotes and follow-ups in `enquiries` |
-| Owner dashboard `/admin?tab=web` | Steward dashboard with Enquiries, Follow-ups, Insights and Contact icons |
+| Owner dashboard `/admin?tab=web` | Steward dashboard with Enquiries, Projects, Follow-ups, Insights and Contact icons |
+| Projects `/admin?tab=web&view=projects` | Owner-only milestones, payment history and outstanding balances by currency |
 
 Steward can also view individual messages in the Supabase Table Editor by selecting the **steward** schema and the **enquiries** table. Use the website inbox for replies and status changes. The reference on a message is the same one shown to the person who sent it. The website inbox hides enquiries after 180 days and cleans up expired rows on subsequent submissions.
 
@@ -43,7 +44,7 @@ The Mac and hosted versions share the calendar, booking checks and dashboard. Ve
 
 These steps apply to a **new environment**. Leave the two prepared production schemas in place. A test deployment needs separate, empty test databases. The app never creates tables on a web request or during a build.
 
-Use a trusted setup identity to create the schemas and dedicated runtime logins without database administration, role management or schema creation privileges. The SQL files in `scripts/database` define the tables and runtime access policies. The six salon tables and two Steward tables use row-level security in private schemas. Keep them out of the public Data API.
+Use a trusted setup identity to create the schemas and dedicated runtime logins without database administration, role management or schema creation privileges. The SQL files in `scripts/database` define the tables and runtime access policies. The six salon tables and four Steward tables use row-level security in private schemas. Keep them out of the public Data API.
 
 Use the [Supabase transaction pooler](https://supabase.com/docs/guides/database/connecting-to-postgres#shared-pooler-transaction-mode) for Vercel. Each warm instance opens up to one connection per project. The server checks the hostname and certificate. For a Supabase pooler use the [Supabase CA certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) in `STUDIO_DB_CA`. The second pool uses the same CA unless `STEWARD_DB_CA` is set.
 
@@ -63,6 +64,10 @@ ALTER TABLE steward.contact ADD COLUMN IF NOT EXISTS email text NOT NULL DEFAULT
 ALTER TABLE steward.enquiries ADD COLUMN IF NOT EXISTS tracking jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(tracking) = 'object');
 GRANT UPDATE (tracking) ON steward.enquiries TO steward_app;
 ```
+
+For an existing inbox without `steward.projects`, run `scripts/database/steward-projects.sql` followed by the block beginning with `-- Project access.` in `scripts/database/steward-access.sql` in one transaction, once. The migration creates projects for unexpired won enquiries, including archived wins. It leaves prices unset and records no payments. The project and payment tables are independent of enquiry cleanup. Back up both with the rest of the Steward schema.
+
+After deployment, use a won test enquiry and check **Test project** before recording a sample payment. Check the balance after reloading. Confirm that delivery preserves amounts due and test amounts stay out of the client totals.
 
 ## 3. Connect GitHub to Vercel
 

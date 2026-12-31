@@ -27,6 +27,12 @@ function demoRequest(endpoint, input = {}) {
   };
   const web = (demo.web ||= { profile: { phone: '', version: 0 }, messages: [] });
   web.messages = web.messages.filter((m) => m.created + enquiryLifetime > Date.now());
+  web.projects ||= [];
+  const addDelivery = (m) => {
+    if (isWonEnquiry(m) && !web.projects.some(p => p.id === m.id))
+      web.projects.unshift(newDelivery(m, m.tracking?.events?.at(-1)?.at || m.created));
+  };
+  web.messages.forEach(addDelivery);
   const board = () => ({ ...calendarBounds(demo.config), config: demo.config, visits, web });
   if (route.startsWith('/admin/')) check(demoSession, 'Open the preview dashboard.', 401);
   switch (route) {
@@ -60,7 +66,12 @@ function demoRequest(endpoint, input = {}) {
           ...parseWebContact(input, web.profile),
           version: web.profile.version + 1,
         };
-      else if (input.action === 'add') {
+      else if (input.action === 'project') {
+        const index = web.projects.findIndex(p => p.id === input.id);
+        const next = changeDelivery(web.projects[index], input, Date.now(), clockAt(config.studio.timeZone).day);
+        web.projects.splice(index, 1);
+        web.projects.unshift(next);
+      } else if (input.action === 'add') {
         let entry = web.messages.find((m) => m.key === input.key);
         if (!entry) {
           entry = { ...parseProject(input), tracking: { source: manualSource(input.source) },
@@ -73,6 +84,7 @@ function demoRequest(endpoint, input = {}) {
         check(item, 'This message is no longer available.');
         if (input.action === 'invite') result.replyToken = randomKey() + randomKey().slice(0, 11);
         Object.assign(item, changeProject(item, input, Date.now(), result.replyToken));
+        addDelivery(item);
       }
       persist();
       return { ...board(), ...result };

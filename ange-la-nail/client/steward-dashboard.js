@@ -32,6 +32,7 @@ Object.assign(iconPaths, {
 const webSections = {
   overview: ['Overview', 'overview', 'Overview'],
   inbox: ['Enquiries', 'inbox', 'Enquiries'],
+  projects: ['Projects', 'folder', 'Projects'],
   followups: ['Follow-ups', 'calendar', 'Follow-ups'],
   insights: ['Insights', 'chart', 'Insights'],
   contacts: ['Contact icons', 'settings', 'Contacts'],
@@ -48,6 +49,7 @@ const webView = {};
 function resetWebDashboard(page = new URLSearchParams(location.search).get('view')) {
   Object.assign(webView, {
     page: Object.hasOwn(webSections, page) ? page : 'overview',
+    projectId: '',
     search: '',
     filter: 'all',
     type: '',
@@ -89,8 +91,7 @@ const webMoney = (value, currency) =>
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   });
-const wonProject = (m) =>
-  projectStage(m) === 'won' || (m.status === 'archived' && m.tracking?.previous === 'won');
+const wonProject = isWonEnquiry;
 const webBadge = (m) => {
   const stage = projectStage(m);
   const reply = m.tracking?.pending && activeProject(m);
@@ -137,7 +138,7 @@ function showWebInbox() {
         ${!offline && ['overview', 'inbox'].includes(page) ? webAddButton() : ''}</div></header>
       ${portable ? '<p class="warning">Preview only · Use sample details. Changes stay in this browser.</p>' : ''}
       <div id="owner-view"></div>
-      <p class="sd-footnote">${icon('lock', 14)} Owner access · Enquiries and their history are kept for 180 days.</p>
+      <p class="sd-footnote">${icon('lock', 14)} ${page === 'projects' ? 'Only the owner can see these records. Projects stay available after enquiries expire.' : 'Owner access · Enquiries and their history are kept for 180 days.'}</p>
     </main></div>`;
   if (offline) {
     $('#owner-view').innerHTML =
@@ -147,13 +148,14 @@ function showWebInbox() {
   ({
     overview: showWebOverview,
     inbox: showWebList,
+    projects: showWebProjects,
     followups: showWebFollowUps,
     insights: showWebInsights,
     contacts: showWebSettings,
   })[page]();
 }
 function metricCard(label, count, shape, filter, description, focus = false) {
-  return `<button type="button" class="sd-metric ${focus ? 'sd-focus' : ''}" data-act="sd-page" data-page="inbox" data-filter="${filter}">
+  return `<button type="button" class="sd-metric ${focus ? 'sd-focus' : ''}" data-act="sd-page" data-page="${filter === 'won' ? 'projects' : 'inbox'}" data-filter="${filter === 'won' ? 'all' : filter}">
     <span class="sd-stat-label">${label}${icon(shape, 19)}</span>
     <strong>${count}</strong><span class="sd-stat-footer">${description}${icon('upRight', 15)}</span></button>`;
 }
@@ -234,7 +236,7 @@ function showWebOverview() {
     ${metricCard('Needs reply', waiting.length, 'speech', 'needs', newReplies.length === 1 ? '1 client reply' : newReplies.length ? newReplies.length + ' client replies' : 'View inbox', true)}
     ${metricCard('Enquiries', rows.length, 'inbox', 'all', active.length + ' open')}
     ${metricCard('Follow-ups due', due.length, 'calendar', 'due', follow.length + ' scheduled')}
-    ${metricCard('Projects won', rows.filter(wonProject).length, 'seal', 'won', 'View projects')}
+    ${metricCard('Projects won', webProjects().length, 'seal', 'won', 'View projects')}
     </div>
     <div class="sd-columns">
       <div class="sd-col">
@@ -681,6 +683,7 @@ function openWebMessage(id, preferred) {
       <p>${esc(m.brief)}</p>
     </div>
     ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p></div>` : ''}
+    ${webProjects().some(p => p.id === id) ? `<button type="button" class="sd-button sd-light sp-open" data-act="sp-open" data-id="${esc(id)}">${icon('folder',17)} Open project ${icon('right',16)}</button>` : ''}
     <div class="sd-tabs" role="group" aria-label="Enquiry actions">${tabs.map(([key, title]) => `<button type="button" aria-controls="sd-pane-${key}" data-sd-tab="${key}" ${pressed(initial === key)}>${title}</button>`).join('')}</div>
     ${tabs.map(([key, title, draw]) => `<div id="sd-pane-${key}" data-sd-pane="${key}" ${initial === key ? '' : 'hidden'}>${draw(m)}</div>`).join('')}
     <div class="sd-end"><span>Kept until ${dayLabel(webDay(m.expires || m.created + enquiryLifetime), { month: 'short', day: 'numeric', year: 'numeric' })}</span>

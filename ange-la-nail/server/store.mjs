@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync, existsSync, unlinkSync, chmodSync, readFileSy
 import { join } from 'node:path';
 import { newStudio } from '../shared/defaults.mjs';
 import { check } from '../shared/calendar.mjs';
+import { isWonEnquiry, newDelivery } from '../shared/delivery.mjs';
 
 export function openStore(directory, bootstrap, zone) {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -181,5 +182,11 @@ export function openStore(directory, bootstrap, zone) {
     },
     close: () => db.close(),
   };
+  // Migrate wins created by previous Mac builds before ordinary expiry removes their brief.
+  transaction(() => {
+    for (const m of sqlStore.records('web-enquiries'))
+      if (m.expires > Date.now() && isWonEnquiry(m) && !sqlStore.record('web-projects', m.id))
+        sqlStore.put('web-projects', m.id, newDelivery(m, m.tracking?.events?.at(-1)?.at || m.created));
+  });
   return sqlStore;
 }

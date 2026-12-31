@@ -499,6 +499,93 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     assert.equal(stored.tracking.invite,undefined);
     assert.equal(stored.version,5);
     assert.equal((await salon.records('web-enquiries')).length,0);
+    // Winning a lead creates exactly one private project, even with two owners' tabs open.
+    const save = (server, body) =>
+      server.call('/api/admin/website', { id: message.id, ...body }, auth.cookie);
+    const win = { action: 'plan', version: 5, stage: 'won', quote: '235.50', currency: 'USD' };
+    const wins = await Promise.all([a, b].map((server) => save(server, win)));
+    assert.deepEqual(wins.map((r) => r.status).sort(), [200, 409]);
+    const [project] = wins.find((r) => r.status === 200).data.web.projects;
+    assert.equal(project.reference, message.reference);
+    assert.equal(project.price, null);
+    assert.equal(project.phone, undefined);
+    assert.equal(project.brief, undefined);
+    const details = {
+      action: 'project',
+      operation: 'details',
+      version: 1,
+      demo: true,
+      price: '500.00',
+      currency: 'USD',
+      due: '2027-02-01',
+    };
+    assert.equal((await a.call('/api/admin/website', { ...details, id: message.id })).status, 401);
+    assert.equal((await save(a, details)).status, 200);
+    const payment = {
+      action: 'project',
+      operation: 'payment',
+      version: 2,
+      key: token(),
+      amount: '200.10',
+      currency: 'USD',
+      method: 'Mobile money',
+      receipt: 'private-receipt-01',
+      day: '2027-01-04',
+      note: 'Sample deposit',
+    };
+    const race = await Promise.all([a, b].map((server) => save(server, payment)));
+    assert.deepEqual(race.map((x) => x.status).sort(), [200, 409]);
+    const ledger = race.find((x) => x.status === 200).data.web.projects[0];
+    assert.equal(ledger.price, 50000);
+    assert.equal(ledger.due, '2027-02-01');
+    assert.equal(ledger.payments.length, 1);
+    assert.equal(ledger.payments[0].amount, 20010);
+    assert.equal(ledger.payments[0].day, '2027-01-04');
+    assert.equal(ledger.payments[0].voided, null);
+    assert.equal(ledger.demo, true);
+    assert.equal((await save(b, { ...payment, version: 3, key: token() })).status, 409);
+    assert.equal(
+      (await save(b, { ...payment, version: 3, key: token(), receipt: 'R2', amount: '300' })).status,
+      400,
+    );
+    const corrected = await save(b, {
+      action: 'project',
+      operation: 'void-payment',
+      version: 3,
+      key: payment.key,
+      reason: 'Wrong amount',
+    });
+    assert.equal(corrected.status, 200);
+    assert.equal(corrected.data.web.projects[0].payments[0].reason, 'Wrong amount');
+    assert.equal(corrected.data.web.projects[0].payments[0].voided, now);
+    const replaced = await save(a, { ...payment, version: 4, key: token(), amount: '200' });
+    assert.equal(replaced.status, 200);
+    assert.equal(replaced.data.web.projects[0].payments.length, 2);
+    const progress = await save(b, {
+      action: 'project',
+      version: 5,
+      operation: 'milestone',
+      step: 'Planning',
+      note: 'Scope confirmed',
+    });
+    assert.equal(progress.status, 200);
+    assert.deepEqual(progress.data.web.projects[0].completed, [now]);
+    assert.equal(progress.data.web.projects[0].history.at(-1).text, 'Scope confirmed');
+    assert.equal((await salon.records('web-projects')).length, 0);
+    const perms = await web.transaction(
+      async (conn) =>
+        (
+          await conn.query(
+            "SELECT has_table_privilege('steward.payments','delete') AS remove,has_column_privilege('steward.payments','amount_cents','update') AS amount,has_table_privilege('steward.projects','delete') AS drop_project",
+          )
+        ).rows[0],
+    );
+    assert.deepEqual(perms, { remove: false, amount: false, drop_project: false });
+    for (const route of ['/api/site', '/api/website-contact', '/steward', '/admin']) {
+      const response = JSON.stringify((await a.call(route)).data);
+      assert.ok(!response.includes(payment.receipt));
+      assert.ok(!response.includes('Scope confirmed'));
+    }
     assert.equal(
       (
         await a.call(
@@ -520,6 +607,14 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     assert.equal((await salon.records('web-enquiries')).length, 0);
     await web.write((tx) => tx.expire(now + 181 * 86400000));
     assert.equal((await web.records('web-enquiries')).length, 0);
+    const durable = (await b.call('/api/admin/dashboard', undefined, auth.cookie)).data.web;
+    assert.equal(durable.messages.length, 0);
+    assert.equal(durable.projects.length, 1);
+    assert.equal(durable.projects[0].payments.length, 2);
+    assert.equal(
+      (await save(b, { action: 'project', version: 6, operation: 'note', note: 'After expiry' })).status,
+      200,
+    );
   } finally {
     await Promise.all([a?.close(), b?.close(), offline?.close()]);
     await Promise.all([salon?.close(), web?.close(), salonOwner.close(), webOwner.close()]);
