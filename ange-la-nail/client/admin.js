@@ -46,8 +46,8 @@ function renderLogin(message = '') {
     <div class="login-content">
       ${inbox ? `<a class="st-brand" href="${stewardHome()}">${stewardMark()}</a>` : `<a href="${ownerHome()}" class="brand">${brand(s.name)}</a>`}
       <form id="signin" class="stack">
-        <div><p class="eyebrow">${inbox ? 'Website enquiries' : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>dashboard.</em>' : 'Welcome <em>back.</em>'}</h1></div>
-        ${inbox && !portable ? '<p class="hint">Use your studio owner sign-in to manage enquiries, replies and follow-ups.</p>' : ''}
+        <div><p class="eyebrow">${inbox ? webSections[webView.page][0] : 'Studio dashboard'}</p><h1>${inbox ? 'Steward’s <em>dashboard.</em>' : 'Welcome <em>back.</em>'}</h1></div>
+        ${inbox && !portable ? '<p class="hint">Use the same owner password as the salon dashboard to manage enquiries, projects and payments.</p>' : ''}
         ${message ? `<p class="warning">${esc(message)}</p>` : ''}
         ${
           portable

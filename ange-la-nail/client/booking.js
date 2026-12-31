@@ -252,7 +252,8 @@ function paintSchedule() {
   const last = days.at(-1),
     now = range.today;
   const options = { month: 'long', year: 'numeric' };
-  const caption = dayLabel(days[0], options);
+  // A week can cross into another month or year. Match the selected appointment.
+  const caption = dayLabel(b.day || days[0], options);
   const times = b.slots[b.day] || [];
   const zone = b.editing ? board.config.studio.timeZone : site.studio.timeZone;
   const disabledPrev = b.start <= now ? 'disabled' : '',
