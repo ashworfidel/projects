@@ -46,6 +46,8 @@ Use the [live Steward dashboard](https://ange-la-nail.vercel.app/admin?tab=web) 
 6. In **Plan**, change the stage, enter a USD or LRD quote, set a next step and choose a reminder date. Select **Save plan**. Reminders appear on **Follow-ups** and **Overview**. Won and closed projects clear reminders and outstanding links. **Archive** also disables links. Use the **Archived** filter and **Restore enquiry** to bring a record back.
 7. **Insights** groups enquiries by the date they arrived. It shows project requests, client responses, time to first logged contact, win rate and quoted value for won projects by currency. A quote does not establish that payment was received.
 
+**Message times** · In [Steward’s enquiries](https://ange-la-nail.vercel.app/admin?tab=web&view=inbox) and [salon requests](https://ange-la-nail.vercel.app/admin?tab=requests), **Received** shows when the site first received the message. **Client replied** shows the latest incoming reply. Open the conversation or **History** for each message’s time down to the second. The time zone follows salon settings. **Logged** means when you entered a conversation from WhatsApp or another outside channel. Your own notes and edits leave these times unchanged.
+
 Enquiries and their conversations stay visible for 180 days from the original submission. New submissions clear expired entries. Private backups may contain older copies.
 
 ## Steward’s projects

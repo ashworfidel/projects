@@ -501,6 +501,7 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     const [message] = (await b.call('/api/admin/dashboard', undefined, auth.cookie)).data.web.messages;
     assert.equal(message.reference, deliveries[0].data.reference);
     assert.equal(message.brief, sent.brief);
+    assert.equal(message.created, now);
     const edited = { action: 'status', id: message.id, status: 'contacted', version: 1 };
     assert.equal((await a.call('/api/admin/website', edited, auth.cookie)).status, 200);
     assert.equal((await b.call('/api/admin/website', edited, auth.cookie)).status, 409);
@@ -518,6 +519,8 @@ test('Separate salon and Steward projects use limited logins and never redirect 
     assert.equal(stored.tracking.quote,235.5);
     assert.equal(stored.tracking.followUp,'2027-01-14');
     assert.equal(stored.tracking.events.at(-1).text,answer.text);
+    assert.equal(stored.tracking.events.at(-1).at, now);
+    assert.equal(stored.created, message.created);
     assert.equal(stored.tracking.invite,undefined);
     assert.equal(stored.version,5);
     assert.equal((await salon.records('web-enquiries')).length,0);

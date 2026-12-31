@@ -513,7 +513,7 @@ button.sd-metric {
   font-size: 15px;
 }
 .sd-person > span,
-.sd-row-side small,
+.sd-row-side .sd-due,
 .sd-row-more,
 .sd-when,
 .sd-activity :is(small, time),
@@ -535,10 +535,18 @@ button.sd-metric {
   grid-column: 2/4;
   grid-row: 2;
   display: flex;
+  align-items: center;
   gap: 6px 12px;
   justify-content: space-between;
   flex-wrap: wrap;
   font-size: 12px;
+}
+.sd-reference {
+  white-space: nowrap;
+}
+.sd-row .message-stamp + .message-stamp {
+  color: var(--wine);
+  font-weight: 550;
 }
 .sd-due {
   display: inline-flex;
@@ -803,6 +811,13 @@ dialog.sd-dialog::backdrop {
 .sd-summary p {
   max-height: 170px;
   overflow: auto;
+}
+.sd-summary .message-stamp {
+  display: flex;
+  margin-top: 10px;
+}
+.sd-summary.sd-incoming .message-stamp span {
+  color: #744414;
 }
 .sd-incoming {
   background: #fff1dd;

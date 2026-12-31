@@ -8,7 +8,28 @@
   <meta name="description" content="Explore manicures, pedicures, nail extensions and custom nail art. Choose a look and book your appointment with a certified nail technician.">
   
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiM1YjE0MjQiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYxZGYiIHN0cm9rZS13aWR0aD0iMS42NSI+PGVsbGlwc2UgY3g9IjMyIiBjeT0iMzIiIHJ4PSI5IiByeT0iMjQiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjkiIHJ5PSIyNCIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMzIgMzIpIi8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iMzIiIHJ4PSI5IiByeT0iMjQiIHRyYW5zZm9ybT0icm90YXRlKDkwIDMyIDMyKSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjMyIiByeD0iOSIgcnk9IjI0IiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUgMzIgMzIpIi8+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
-  <style>html,
+  <style>.message-time {
+  font-variant-numeric: tabular-nums;
+}
+.message-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+}
+.message-stamp {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.message-stamp .i {
+  flex-shrink: 0;
+  margin-top: 0.18em;
+}
+html,
 body {
   background: #fcf8f3;
   color: #321d1f;
@@ -5815,6 +5836,16 @@ dialog.search-panel[open] {
 .request-line .status {
   flex: none;
 }
+.request-line .message-stamps {
+  margin-top: 5px;
+}
+.request-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
 .status.request-new,
 .status.request-question {
   background: #f9ecd5;
@@ -5956,6 +5987,22 @@ dialog.search-panel[open] {
   background: var(--white);
   border: 1px solid var(--rule);
 }
+.thread .thread-zone {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  background: transparent;
+}
+.thread small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .thread small,
 .thread strong {
   display: block;
@@ -6034,7 +6081,7 @@ dialog.search-panel[open] {
   .request-line > div {
     width: 100%;
   }
-  .request-line .i {
+  .request-line > .i {
     grid-row: 1/3;
     grid-column: 2;
   }
@@ -6365,18 +6412,32 @@ dialog.compact .dismiss-dock ~ h2 {
   margin-bottom: 20px;
 }
 #inbox-list .request-line {
-  gap: 18px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto 18px;
+  gap: 4px 18px;
   min-width: 0;
+}
+#inbox-list .request-line > .message-stamps {
+  grid-area: 2 / 2;
+  margin-top: 0;
+}
+#inbox-list .request-line > .status {
+  grid-area: 1 / 3 / 3;
+}
+#inbox-list .request-line > .i {
+  grid-area: 1 / 4 / 3;
+}
+.inbox-filters .request-zone {
+  margin-left: auto;
+  padding-block: 6px;
 }
 #inbox-list .request-line > img,
 #inbox-list .mini-hand {
+  grid-area: 1 / 1 / 3;
   width: 74px;
   height: 74px;
   border-radius: 12px;
   flex: none;
-}
-#inbox-list .request-line > div:not(.hand-visual) {
-  flex: 1;
 }
 #inbox-list .request-line p {
   margin-bottom: 1px;
@@ -6916,8 +6977,16 @@ dialog.compact .dismiss-dock ~ h2 {
   }
   #inbox-list .request-line {
     gap: 4px 11px;
-    display: grid;
     grid-template-columns: 60px minmax(0, 1fr) 18px;
+  }
+  #inbox-list .request-line > .message-stamps {
+    grid-area: 3 / 1 / auto / -1;
+    margin-top: 8px;
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+  }
+  .inbox-filters .request-zone {
+    margin-left: 0;
   }
   #inbox-list .request-line > img,
   #inbox-list .request-line > .mini-hand {
@@ -8902,7 +8971,7 @@ button.sd-metric {
   font-size: 15px;
 }
 .sd-person > span,
-.sd-row-side small,
+.sd-row-side .sd-due,
 .sd-row-more,
 .sd-when,
 .sd-activity :is(small, time),
@@ -8924,10 +8993,18 @@ button.sd-metric {
   grid-column: 2/4;
   grid-row: 2;
   display: flex;
+  align-items: center;
   gap: 6px 12px;
   justify-content: space-between;
   flex-wrap: wrap;
   font-size: 12px;
+}
+.sd-reference {
+  white-space: nowrap;
+}
+.sd-row .message-stamp + .message-stamp {
+  color: var(--wine);
+  font-weight: 550;
 }
 .sd-due {
   display: inline-flex;
@@ -9192,6 +9269,13 @@ dialog.sd-dialog::backdrop {
 .sd-summary p {
   max-height: 170px;
   overflow: auto;
+}
+.sd-summary .message-stamp {
+  display: flex;
+  margin-top: 10px;
+}
+.sd-summary.sd-incoming .message-stamp span {
+  color: #744414;
 }
 .sd-incoming {
   background: #fff1dd;
@@ -11065,6 +11149,49 @@ function validateWindows(windows) {
 }
 
 
+// shared/message-time.mjs
+// Message times are assigned by the server. Never substitute a browser time or the last edit.
+const messageFormats = new Map();
+function messageMoment(stamp, zone) {
+  if (!Number.isFinite(stamp) || !Number.isFinite(new Date(stamp).getTime())) return null;
+  if (!messageFormats.has(zone)) {
+    messageFormats.set(
+      zone,
+      new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        timeZone: zone,
+      }),
+    );
+  }
+  const parts = Object.fromEntries(
+    messageFormats
+      .get(zone)
+      .formatToParts(stamp)
+      .map(({ type, value }) => [type, value]),
+  );
+  const date = `${parts.month} ${parts.day}, ${parts.year}`;
+  const clock = `${parts.hour}:${parts.minute}`;
+  return {
+    iso: new Date(stamp).toISOString(),
+    date,
+    time: `${clock} ${parts.dayPeriod}`,
+    precise: `${clock}:${parts.second} ${parts.dayPeriod}`,
+  };
+}
+
+const lastClientMessage = (request) =>
+  request.messages?.findLast((entry) => entry.role === 'client' && entry.action === 'message');
+
+const lastEnquiryReply = (enquiry) =>
+  enquiry.tracking?.events?.findLast((event) => event.kind === 'received');
+
+
 // shared/actions.mjs
 
 
@@ -12341,6 +12468,17 @@ const dayLabel = (day, options = { weekday: 'short', month: 'short', day: 'numer
   new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
 const visitKind = (kind) => (kind === 'home' ? 'At home' : 'In studio');
 const zoneLabel = (zone) => (zone === 'UTC' ? 'UTC' : zone.split('/').at(-1).replaceAll('_', ' ') + ' time');
+function messageTime(stamp, detailed = false, zone = site.studio.timeZone) {
+  const moment = messageMoment(stamp, zone);
+  if (!moment) return 'Time unavailable';
+  const { iso, date, time, precise } = moment;
+  const title = date + ' at ' + precise + ' · ' + zoneLabel(zone);
+  const display = (detailed ? precise : time).replace(' ', '\u00a0');
+  return `<time class="message-time" datetime="${iso}" title="${esc(title)}">${date} at&nbsp;${display}</time>`;
+}
+function messageStamp(label, stamp, detailed = false) {
+  return `<span class="message-stamp">${icon('time', 14)}<span>${esc(label)} ${messageTime(stamp, detailed)}</span></span>`;
+}
 const selected = (a, b) => (a === b ? 'selected' : '');
 const pressed = (is) => `aria-pressed="${!!is}"`;
 const options = (items, current) =>
@@ -14471,7 +14609,7 @@ function openVisit(id) {
       ${a.occasion || a.reason ? `<div><dt>Preferences</dt><dd>${esc([a.reason, a.occasion].filter(Boolean).join(' · '))}</dd></div>` : ''}
       ${a.requestId ? `<div><dt>Quote</dt><dd><button class="link" type="button" data-act="request-detail" data-id="${a.requestId}">View request ${icon('next', 15)}</button></dd></div>` : ''}
       ${a.reward ? `<div><dt>Reward</dt><dd>${a.reward.percent}% off · originally ${price(a.reward.original, a.currency)}</dd></div>` : ''}
-      <div><dt>Client request</dt><dd>${esc(a.notes || 'None')}</dd></div>
+      <div><dt>Client request</dt><dd>${esc(a.notes || 'None')}${a.notes ? `<small>Received ${messageTime(a.created, true, a.zone)} · ${esc(zoneLabel(a.zone))}</small>` : ''}</dd></div>
     </dl>
     ${a.status === 'completed' ? paymentBox(a) : ''}
     <form id="private-notes" class="stack">
@@ -15937,8 +16075,11 @@ function requestBadge(r, owner = false) {
     : null;
   return `<span class="status request-${r.status}">${title || requestStates[r.status]}</span>`;
 }
-const friendlyDate = (t) =>
-  new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: site.studio.timeZone }).format(t);
+function requestTimes(r, owner) {
+  const last = owner ? lastClientMessage(r) : r.messages?.findLast((item) => item.role === 'studio' && item.action !== 'close');
+  return `<span class="message-stamps">${messageStamp(owner ? 'Received' : 'Sent', r.created)}
+    ${last ? messageStamp(owner ? 'Client replied' : 'Studio replied', last.at) : ''}</span>`;
+}
 const countyName = (id) => counties[id] || (id === 'outside' ? 'Outside Liberia' : '');
 function imagePicker(id = 'reference', existing = '') {
   if (portable) return '';
@@ -16117,14 +16258,14 @@ function memberRequests() {
   const pending = member.requests.filter((r) => !closedRequest(r)),
     past = member.requests.filter(closedRequest);
   $('#member-space').innerHTML =
-    `<div class="account-row"><h3>My requests</h3><button class="btn small" type="button" data-act="new-idea">${icon('plus', 15)} New request</button></div>
+    `<div class="account-row"><div><h3>My requests</h3>${member.requests.length ? `<span class="request-zone">${icon('time', 14)} ${esc(zoneLabel(site.studio.timeZone))}</span>` : ''}</div><button class="btn small" type="button" data-act="new-idea">${icon('plus', 15)} New request</button></div>
    ${
      [...pending, ...past]
        .map(
          (
            r,
          ) => `<button type="button" class="account-card request-line" data-act="request-detail" data-id="${r.id}">
-      <div><strong>${esc(r.look || r.service)}</strong><p>${friendlyDate(r.updated)} · ${r.quote ? price(r.quote.amount, r.quote.currency) : esc(r.note || r.service)}</p></div>
+      <div><strong>${esc(r.look || r.service)}</strong><p>${r.quote ? price(r.quote.amount, r.quote.currency) : esc(r.note || r.service)}</p>${requestTimes(r, false)}</div>
       ${requestBadge(r)}${icon('next', 16)}</button>`,
        )
        .join('') ||
@@ -16133,12 +16274,13 @@ function memberRequests() {
    }`;
 }
 function threadMarkup(r, owner) {
-  return `<div class="thread"><div><small>${owner ? esc(r.name) : 'You'} · ${friendlyDate(r.created)}</small><p>${esc(r.note || r.look || r.service)}</p></div>
+  return `<div class="thread"><div class="thread-zone">${icon('time', 14)} ${esc(zoneLabel(site.studio.timeZone))}</div>
+    <div><small>${owner ? esc(r.name) : 'You'} · ${messageTime(r.created, true)}</small><p>${esc(r.note || r.look || r.service)}</p></div>
     ${r.messages
       .map(
         (
           item,
-        ) => `<div class="${item.role === 'studio' ? 'studio-message' : ''}"><small>${item.role === 'studio' ? 'Studio' : owner ? esc(r.name) : 'You'} · ${friendlyDate(item.at)}</small>
+        ) => `<div class="${item.role === 'studio' ? 'studio-message' : ''}"><small>${item.role === 'studio' ? 'Studio' : owner ? esc(r.name) : 'You'} · ${messageTime(item.at, true)}</small>
       ${item.quote ? `<strong>${esc(item.quote.service)} · ${price(item.quote.amount, item.quote.currency)}${item.quote.kind ? ' · ' + visitKind(item.quote.kind) : ''}</strong>` : ''}
       ${item.action === 'close' ? '<strong>Request closed</strong>' : ''}
       ${item.message ? `<p>${esc(item.message)}</p>` : ''}</div>`,
@@ -16200,7 +16342,7 @@ function requestDetail(id, owner, guest = null) {
     'compact idea-panel',
     `${closeButton()}<p class="eyebrow">Request · ${refCode(r)}</p>
   <h2 id="modal-title">${esc(owner ? r.name : r.service)}</h2>
-  <div class="account-row"><span>${owner ? esc(r.service) : friendlyDate(r.created)}</span>${requestBadge(r, owner)}</div>
+  <div class="account-row"><span>${owner ? esc(r.service) : 'Sent ' + messageTime(r.created)}</span>${requestBadge(r, owner)}</div>
   ${owner ? `<div class="buttons">${r.phone ? external(whatsLink(r.phone, 'Hi ' + r.name + ', please check ' + (r.guest ? 'your private request link' : 'My account') + ' for an update from ' + site.studio.name + '.'), icon('whatsapp', 16) + ' WhatsApp', 'link') : ''}${r.email ? `<a class="link" href="mailto:${esc(r.email)}">${icon('mail', 16)} Email</a>` : ''}</div>` : ''}
   ${
     guest
@@ -16632,7 +16774,7 @@ function showInbox() {
        ([key, fn]) =>
          `<button class="pill" type="button" data-act="filter-inbox" data-id="${key}" ${pressed(inboxFilter === key)}>${key} · ${all.filter(fn).length}</button>`,
      )
-     .join('')}</div>
+     .join('')}${rows.length ? `<span class="request-zone">${icon('time', 14)} ${esc(zoneLabel(board.config.studio.timeZone))}</span>` : ''}</div>
    <div id="inbox-list">${
      rows
        .map(
@@ -16640,7 +16782,8 @@ function showInbox() {
            r,
          ) => `<button type="button" class="account-card request-line" data-act="request-detail" data-id="${r.id}">
      ${r.photo ? `<img src="/api/inspiration/${r.photo}" alt="" loading="lazy">` : r.design ? drawnHand(r.design, true) : pic(lookFor(r.lookId)?.image || serviceFor(r.serviceId, board.config)?.image || 'gel')}
-     <div><strong>${esc(r.name)}</strong><p>${esc(r.service)} · ${esc(r.look || r.note || 'Reference photo')}</p><small>${friendlyDate(r.updated)}${r.quote ? ' · ' + price(r.quote.amount, r.quote.currency) : ''}</small></div>
+     <div><strong>${esc(r.name)}</strong><p>${esc(r.service)} · ${esc(r.look || r.note || 'Reference photo')}</p>${r.quote ? `<small>${price(r.quote.amount, r.quote.currency)}</small>` : ''}</div>
+     ${requestTimes(r, true)}
      ${requestBadge(r, true)}${icon('next', 18)}</button>`,
        )
        .join('') ||
@@ -17353,7 +17496,7 @@ function showWebInbox() {
       <div class="sd-sidefoot">${exit}${signout}</div>
     </aside>
     <main class="sd-main" tabindex="-1" id="sd-main">
-      <header class="sd-top"><div><p class="sd-date">${esc(dashboardDate())}</p><h1>${label}</h1></div>
+      <header class="sd-top"><div><p class="sd-date">${esc(dashboardDate())} · ${esc(zoneLabel(board.config.studio.timeZone))}</p><h1>${label}</h1></div>
         <div class="sd-actions">${roundButton('refresh-owner', 'refresh', 'Refresh dashboard')}${webPageLink()}
         ${!offline && ['overview', 'inbox'].includes(page) ? webAddButton() : ''}</div></header>
       ${portable ? '<p class="warning">Preview only · Use sample details. Changes stay in this browser.</p>' : ''}
@@ -17379,6 +17522,9 @@ function metricCard(label, count, shape, filter, description, focus = false) {
     <span class="sd-stat-label">${label}${icon(shape, 19)}</span>
     <strong>${count}</strong><span class="sd-stat-footer">${description}${icon('upRight', 15)}</span></button>`;
 }
+const enquiryLabel = (m) => projectSource(m) === 'Website' ? 'Received' : 'Logged';
+const enquiryActivity = (m) => projectSource(m) === 'Website' ? 'Enquiry received' : 'Enquiry logged';
+const responseLabel = (event) => event.channel === 'Website' ? 'Client replied' : 'Client reply logged';
 function webRow(m, brief = false) {
   const t = m.tracking || {};
   const letters = m.name
@@ -17388,8 +17534,7 @@ function webRow(m, brief = false) {
     .map((s) => Array.from(s)[0])
     .join('')
     .toUpperCase();
-  const date = webDay(webLast(m));
-  const previous = t.events?.findLast((e) => e.kind === 'received');
+  const previous = lastEnquiryReply(m);
   const excerpt = t.pending && previous ? previous.text : m.brief;
   const details = [projectLabel(m.type), m.business].filter(Boolean).join(' · ');
   const follow = scheduledProject(m)
@@ -17399,8 +17544,12 @@ function webRow(m, brief = false) {
     <span class="sd-avatar" data-type="${esc(m.type)}" aria-hidden="true">${esc(letters)}</span>
     <span class="sd-person"><strong>${esc(m.name)}</strong>
       <span>${esc(details)}</span>${brief ? `<span class="sd-excerpt">${esc(excerpt)}</span>` : ''}</span>
-    <span class="sd-row-side">${webBadge(m)}<small>${date === board.today ? 'Today' : webShortDay(date)}</small></span>
-    ${brief ? `<span class="sd-row-more"><span>${esc(m.reference)} · ${esc(projectSource(m))}</span>${follow}</span>` : ''}
+    <span class="sd-row-side">${webBadge(m)}${follow}</span>
+    <span class="sd-row-more">
+      <span class="message-stamps">${messageStamp(enquiryLabel(m), m.created)}
+        ${previous ? messageStamp(responseLabel(previous), previous.at) : ''}</span>
+      ${brief ? `<span class="sd-reference">${esc(m.reference)} · ${esc(projectSource(m))}</span>` : ''}
+    </span>
     ${icon('next', 16)}</button>`;
 }
 function followItem(m) {
@@ -17447,7 +17596,7 @@ function showWebOverview() {
     .slice(0, 4);
   const activity = rows
     .flatMap((m) => [
-      { m, at: m.created, label: 'Enquiry received' },
+      { m, at: m.created, label: enquiryActivity(m) },
       ...(m.tracking?.events || []).map((e) => ({ m, at: e.at, label: activityLabel(e) })),
     ])
     .sort((a, b) => b.at - a.at)
@@ -17475,7 +17624,7 @@ function showWebOverview() {
               )
         }</section>
         <section class="sd-panel"><header><h2>Recent activity</h2>${icon('time', 19)}</header>
-        ${activity.length ? activity.map(({ m, at, label }) => `<button class="sd-activity" type="button" data-act="web-message" data-tab="history" data-id="${esc(m.id)}"><span><strong>${esc(label)}</strong><small>${esc(m.name)}</small></span><time>${webDate(at)}</time></button>`).join('') : webBlank('time', 'No activity yet', 'New requests and updates will appear here.')}</section>
+        ${activity.length ? activity.map(({ m, at, label }) => `<button class="sd-activity" type="button" data-act="web-message" data-tab="history" data-id="${esc(m.id)}"><span><strong>${esc(label)}</strong><small>${esc(m.name)}</small></span>${messageTime(at)}</button>`).join('') : webBlank('time', 'No activity yet', 'New requests and updates will appear here.')}</section>
       </div>
       <div class="sd-col">
         <section class="sd-panel"><header><h2>Follow-ups</h2>${webNavButton('followups', 'View all')}</header>
@@ -17509,7 +17658,7 @@ function showWebFollowUps() {
 function activityLabel(event) {
   if (event.kind === 'note') return 'Private note';
   if (event.kind === 'update') return 'Project updated';
-  const who = event.kind === 'received' ? 'Client replied' : 'You replied';
+  const who = event.kind === 'received' ? responseLabel(event) : 'Your reply logged';
   return who + ' · ' + event.channel;
 }
 function selectedProjects() {
@@ -17857,12 +18006,12 @@ function webHistory(m) {
     ${events
       .map(
         (e) => `<article data-kind="${esc(e.kind)}">
-      <div class="sd-between"><strong>${esc(activityLabel(e))}</strong><time>${webDate(e.at)}</time></div>
+      <div class="sd-between"><strong>${esc(activityLabel(e))}</strong>${messageTime(e.at, true)}</div>
       ${e.choice ? `<span class="sd-badge" data-stage="response">${esc(e.choice)}</span>` : ''}
       <p>${esc(e.text)}</p></article>`,
       )
       .join('')}
-    <article><div class="sd-between"><strong>Enquiry received · ${esc(projectSource(m))}</strong><time>${webDate(m.created)}</time></div>
+    <article><div class="sd-between"><strong>${enquiryActivity(m)} · ${esc(projectSource(m))}</strong>${messageTime(m.created, true)}</div>
       <p>${esc(m.brief)}</p></article>
   </div>`;
 }
@@ -17870,7 +18019,7 @@ function openWebMessage(id, preferred) {
   const m = webRecord(id);
   if (!m) return toast('Refresh to see the latest enquiries.');
   const t = m.tracking || {};
-  const incoming = t.events?.findLast((e) => e.kind === 'received');
+  const incoming = lastEnquiryReply(m);
   const archived = m.status === 'archived';
   const tabs = [
     ...(activeProject(m) ? [['reply', 'Reply', webComposer]] : []),
@@ -17893,7 +18042,7 @@ function openWebMessage(id, preferred) {
   openModal(
     'compact sd-dialog',
     `${closeButton()}
-    <div class="sd-kicker">${esc(m.reference)} · ${esc(projectSource(m))} · ${webDate(m.created)}</div>
+    <div class="sd-kicker">${esc(m.reference)} · ${esc(projectSource(m))} · ${esc(zoneLabel(board.config.studio.timeZone))}</div>
     <h2 id="modal-title">${esc(m.name)}</h2>
     <div class="sd-tags"><span class="sd-badge" data-stage="${stage}">${projectStages[stage]}</span>${t.quote ? `<span>${esc(webMoney(t.quote, t.currency))}</span>` : ''}
       ${scheduledProject(m) ? `<span>${icon('calendar', 14)} Follow up ${webShortDay(t.followUp)}</span>` : ''}</div>
@@ -17901,8 +18050,9 @@ function openWebMessage(id, preferred) {
       <strong>${esc([projectLabel(m.type), m.business].filter(Boolean).join(' · '))}</strong>
       <span>${esc(m.timing)} · ${esc(m.phone)}</span>
       <p>${esc(m.brief)}</p>
+      ${messageStamp(enquiryLabel(m), m.created, true)}
     </div>
-    ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p></div>` : ''}
+    ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p>${messageStamp(responseLabel(incoming), incoming.at, true)}</div>` : ''}
     ${webProjects().some(p => p.id === id) ? `<button type="button" class="sd-button sd-light sp-open" data-act="sp-open" data-id="${esc(id)}">${icon('folder',17)} Open project ${icon('right',16)}</button>` : ''}
     <div class="sd-tabs" role="group" aria-label="Enquiry actions">${tabs.map(([key, title]) => `<button type="button" aria-controls="sd-pane-${key}" data-sd-tab="${key}" ${pressed(initial === key)}>${title}</button>`).join('')}</div>
     ${tabs.map(([key, title, draw]) => `<div id="sd-pane-${key}" data-sd-pane="${key}" ${initial === key ? '' : 'hidden'}>${draw(m)}</div>`).join('')}

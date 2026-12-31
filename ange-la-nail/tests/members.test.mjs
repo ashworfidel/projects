@@ -319,6 +319,8 @@ test('Guests can privately request, reply, book and review without any account',
   assert.equal((await f.call('guest/request', { ...req, phone: '' })).status, 400);
   const sent = await f.call('guest/request', req);
   assert.equal(sent.status, 200);
+  const received = f.now;
+  assert.equal(sent.data.created, received);
   assert.ok(sent.data.guest && sent.data.hasPhoto && !sent.data.photo && !sent.cookie);
   const id = sent.data.id;
   assert.equal((await f.call('guest/request', req)).data.id, id);
@@ -327,10 +329,15 @@ test('Guests can privately request, reply, book and review without any account',
   assert.ok(!JSON.stringify(saved).includes(req.key));
   assert.equal((await owner.call('inspiration/' + saved.photo)).status, 200);
   const question = { id, version: 1, action: 'question', message: 'Which finger?' };
+  f.advance();
+  const askedAt = f.now;
   assert.equal((await owner.call('admin/reply', question)).status, 200);
-  const answer = { id, key: req.key, version: 2, action: 'message', message: 'Ring finger' };
+  f.advance();
+  const repliedAt = f.now;
+  const answer = { id, key: req.key, version: 2, action: 'message', message: 'Ring finger', at: 0 };
   assert.equal((await f.call('guest/reply', { ...answer, key: key() })).status, 404);
   assert.equal((await f.call('guest/reply', answer)).data.status, 'new');
+  f.advance();
   assert.equal(
     (await owner.call('admin/reply', { id, version: 3, action: 'quote', amount: 950, serviceId: 'art' }))
       .status,
@@ -338,6 +345,11 @@ test('Guests can privately request, reply, book and review without any account',
   );
   const quote = (await f.call('guest/thread', { key: req.key })).data;
   assert.equal(quote.quote.amount, 950);
+  const [ownerView] = (await owner.call('admin/dashboard')).data.requests;
+  for (const thread of [quote, ownerView]) {
+    assert.equal(thread.created, received);
+    assert.deepEqual(thread.messages.map((entry) => entry.at), [askedAt, repliedAt, f.now]);
+  }
   const input = booking({
     member: false,
     requestId: id,

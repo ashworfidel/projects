@@ -135,7 +135,7 @@ function showInbox() {
        ([key, fn]) =>
          `<button class="pill" type="button" data-act="filter-inbox" data-id="${key}" ${pressed(inboxFilter === key)}>${key} · ${all.filter(fn).length}</button>`,
      )
-     .join('')}</div>
+     .join('')}${rows.length ? `<span class="request-zone">${icon('time', 14)} ${esc(zoneLabel(board.config.studio.timeZone))}</span>` : ''}</div>
    <div id="inbox-list">${
      rows
        .map(
@@ -143,7 +143,8 @@ function showInbox() {
            r,
          ) => `<button type="button" class="account-card request-line" data-act="request-detail" data-id="${r.id}">
      ${r.photo ? `<img src="/api/inspiration/${r.photo}" alt="" loading="lazy">` : r.design ? drawnHand(r.design, true) : pic(lookFor(r.lookId)?.image || serviceFor(r.serviceId, board.config)?.image || 'gel')}
-     <div><strong>${esc(r.name)}</strong><p>${esc(r.service)} · ${esc(r.look || r.note || 'Reference photo')}</p><small>${friendlyDate(r.updated)}${r.quote ? ' · ' + price(r.quote.amount, r.quote.currency) : ''}</small></div>
+     <div><strong>${esc(r.name)}</strong><p>${esc(r.service)} · ${esc(r.look || r.note || 'Reference photo')}</p>${r.quote ? `<small>${price(r.quote.amount, r.quote.currency)}</small>` : ''}</div>
+     ${requestTimes(r, true)}
      ${requestBadge(r, true)}${icon('next', 18)}</button>`,
        )
        .join('') ||

@@ -30,6 +30,7 @@ export function renderSite(portable = false) {
     'shared/designs.mjs',
     'shared/defaults.mjs',
     'shared/calendar.mjs',
+    'shared/message-time.mjs',
     'shared/actions.mjs',
     'shared/search.mjs',
     'shared/projects.mjs',

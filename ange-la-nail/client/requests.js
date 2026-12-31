@@ -11,8 +11,11 @@ function requestBadge(r, owner = false) {
     : null;
   return `<span class="status request-${r.status}">${title || requestStates[r.status]}</span>`;
 }
-const friendlyDate = (t) =>
-  new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: site.studio.timeZone }).format(t);
+function requestTimes(r, owner) {
+  const last = owner ? lastClientMessage(r) : r.messages?.findLast((item) => item.role === 'studio' && item.action !== 'close');
+  return `<span class="message-stamps">${messageStamp(owner ? 'Received' : 'Sent', r.created)}
+    ${last ? messageStamp(owner ? 'Client replied' : 'Studio replied', last.at) : ''}</span>`;
+}
 const countyName = (id) => counties[id] || (id === 'outside' ? 'Outside Liberia' : '');
 function imagePicker(id = 'reference', existing = '') {
   if (portable) return '';
@@ -191,14 +194,14 @@ function memberRequests() {
   const pending = member.requests.filter((r) => !closedRequest(r)),
     past = member.requests.filter(closedRequest);
   $('#member-space').innerHTML =
-    `<div class="account-row"><h3>My requests</h3><button class="btn small" type="button" data-act="new-idea">${icon('plus', 15)} New request</button></div>
+    `<div class="account-row"><div><h3>My requests</h3>${member.requests.length ? `<span class="request-zone">${icon('time', 14)} ${esc(zoneLabel(site.studio.timeZone))}</span>` : ''}</div><button class="btn small" type="button" data-act="new-idea">${icon('plus', 15)} New request</button></div>
    ${
      [...pending, ...past]
        .map(
          (
            r,
          ) => `<button type="button" class="account-card request-line" data-act="request-detail" data-id="${r.id}">
-      <div><strong>${esc(r.look || r.service)}</strong><p>${friendlyDate(r.updated)} · ${r.quote ? price(r.quote.amount, r.quote.currency) : esc(r.note || r.service)}</p></div>
+      <div><strong>${esc(r.look || r.service)}</strong><p>${r.quote ? price(r.quote.amount, r.quote.currency) : esc(r.note || r.service)}</p>${requestTimes(r, false)}</div>
       ${requestBadge(r)}${icon('next', 16)}</button>`,
        )
        .join('') ||
@@ -207,12 +210,13 @@ function memberRequests() {
    }`;
 }
 function threadMarkup(r, owner) {
-  return `<div class="thread"><div><small>${owner ? esc(r.name) : 'You'} · ${friendlyDate(r.created)}</small><p>${esc(r.note || r.look || r.service)}</p></div>
+  return `<div class="thread"><div class="thread-zone">${icon('time', 14)} ${esc(zoneLabel(site.studio.timeZone))}</div>
+    <div><small>${owner ? esc(r.name) : 'You'} · ${messageTime(r.created, true)}</small><p>${esc(r.note || r.look || r.service)}</p></div>
     ${r.messages
       .map(
         (
           item,
-        ) => `<div class="${item.role === 'studio' ? 'studio-message' : ''}"><small>${item.role === 'studio' ? 'Studio' : owner ? esc(r.name) : 'You'} · ${friendlyDate(item.at)}</small>
+        ) => `<div class="${item.role === 'studio' ? 'studio-message' : ''}"><small>${item.role === 'studio' ? 'Studio' : owner ? esc(r.name) : 'You'} · ${messageTime(item.at, true)}</small>
       ${item.quote ? `<strong>${esc(item.quote.service)} · ${price(item.quote.amount, item.quote.currency)}${item.quote.kind ? ' · ' + visitKind(item.quote.kind) : ''}</strong>` : ''}
       ${item.action === 'close' ? '<strong>Request closed</strong>' : ''}
       ${item.message ? `<p>${esc(item.message)}</p>` : ''}</div>`,
@@ -274,7 +278,7 @@ function requestDetail(id, owner, guest = null) {
     'compact idea-panel',
     `${closeButton()}<p class="eyebrow">Request · ${refCode(r)}</p>
   <h2 id="modal-title">${esc(owner ? r.name : r.service)}</h2>
-  <div class="account-row"><span>${owner ? esc(r.service) : friendlyDate(r.created)}</span>${requestBadge(r, owner)}</div>
+  <div class="account-row"><span>${owner ? esc(r.service) : 'Sent ' + messageTime(r.created)}</span>${requestBadge(r, owner)}</div>
   ${owner ? `<div class="buttons">${r.phone ? external(whatsLink(r.phone, 'Hi ' + r.name + ', please check ' + (r.guest ? 'your private request link' : 'My account') + ' for an update from ' + site.studio.name + '.'), icon('whatsapp', 16) + ' WhatsApp', 'link') : ''}${r.email ? `<a class="link" href="mailto:${esc(r.email)}">${icon('mail', 16)} Email</a>` : ''}</div>` : ''}
   ${
     guest

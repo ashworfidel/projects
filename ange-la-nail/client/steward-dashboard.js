@@ -133,7 +133,7 @@ function showWebInbox() {
       <div class="sd-sidefoot">${exit}${signout}</div>
     </aside>
     <main class="sd-main" tabindex="-1" id="sd-main">
-      <header class="sd-top"><div><p class="sd-date">${esc(dashboardDate())}</p><h1>${label}</h1></div>
+      <header class="sd-top"><div><p class="sd-date">${esc(dashboardDate())} · ${esc(zoneLabel(board.config.studio.timeZone))}</p><h1>${label}</h1></div>
         <div class="sd-actions">${roundButton('refresh-owner', 'refresh', 'Refresh dashboard')}${webPageLink()}
         ${!offline && ['overview', 'inbox'].includes(page) ? webAddButton() : ''}</div></header>
       ${portable ? '<p class="warning">Preview only · Use sample details. Changes stay in this browser.</p>' : ''}
@@ -159,6 +159,9 @@ function metricCard(label, count, shape, filter, description, focus = false) {
     <span class="sd-stat-label">${label}${icon(shape, 19)}</span>
     <strong>${count}</strong><span class="sd-stat-footer">${description}${icon('upRight', 15)}</span></button>`;
 }
+const enquiryLabel = (m) => projectSource(m) === 'Website' ? 'Received' : 'Logged';
+const enquiryActivity = (m) => projectSource(m) === 'Website' ? 'Enquiry received' : 'Enquiry logged';
+const responseLabel = (event) => event.channel === 'Website' ? 'Client replied' : 'Client reply logged';
 function webRow(m, brief = false) {
   const t = m.tracking || {};
   const letters = m.name
@@ -168,8 +171,7 @@ function webRow(m, brief = false) {
     .map((s) => Array.from(s)[0])
     .join('')
     .toUpperCase();
-  const date = webDay(webLast(m));
-  const previous = t.events?.findLast((e) => e.kind === 'received');
+  const previous = lastEnquiryReply(m);
   const excerpt = t.pending && previous ? previous.text : m.brief;
   const details = [projectLabel(m.type), m.business].filter(Boolean).join(' · ');
   const follow = scheduledProject(m)
@@ -179,8 +181,12 @@ function webRow(m, brief = false) {
     <span class="sd-avatar" data-type="${esc(m.type)}" aria-hidden="true">${esc(letters)}</span>
     <span class="sd-person"><strong>${esc(m.name)}</strong>
       <span>${esc(details)}</span>${brief ? `<span class="sd-excerpt">${esc(excerpt)}</span>` : ''}</span>
-    <span class="sd-row-side">${webBadge(m)}<small>${date === board.today ? 'Today' : webShortDay(date)}</small></span>
-    ${brief ? `<span class="sd-row-more"><span>${esc(m.reference)} · ${esc(projectSource(m))}</span>${follow}</span>` : ''}
+    <span class="sd-row-side">${webBadge(m)}${follow}</span>
+    <span class="sd-row-more">
+      <span class="message-stamps">${messageStamp(enquiryLabel(m), m.created)}
+        ${previous ? messageStamp(responseLabel(previous), previous.at) : ''}</span>
+      ${brief ? `<span class="sd-reference">${esc(m.reference)} · ${esc(projectSource(m))}</span>` : ''}
+    </span>
     ${icon('next', 16)}</button>`;
 }
 function followItem(m) {
@@ -227,7 +233,7 @@ function showWebOverview() {
     .slice(0, 4);
   const activity = rows
     .flatMap((m) => [
-      { m, at: m.created, label: 'Enquiry received' },
+      { m, at: m.created, label: enquiryActivity(m) },
       ...(m.tracking?.events || []).map((e) => ({ m, at: e.at, label: activityLabel(e) })),
     ])
     .sort((a, b) => b.at - a.at)
@@ -255,7 +261,7 @@ function showWebOverview() {
               )
         }</section>
         <section class="sd-panel"><header><h2>Recent activity</h2>${icon('time', 19)}</header>
-        ${activity.length ? activity.map(({ m, at, label }) => `<button class="sd-activity" type="button" data-act="web-message" data-tab="history" data-id="${esc(m.id)}"><span><strong>${esc(label)}</strong><small>${esc(m.name)}</small></span><time>${webDate(at)}</time></button>`).join('') : webBlank('time', 'No activity yet', 'New requests and updates will appear here.')}</section>
+        ${activity.length ? activity.map(({ m, at, label }) => `<button class="sd-activity" type="button" data-act="web-message" data-tab="history" data-id="${esc(m.id)}"><span><strong>${esc(label)}</strong><small>${esc(m.name)}</small></span>${messageTime(at)}</button>`).join('') : webBlank('time', 'No activity yet', 'New requests and updates will appear here.')}</section>
       </div>
       <div class="sd-col">
         <section class="sd-panel"><header><h2>Follow-ups</h2>${webNavButton('followups', 'View all')}</header>
@@ -289,7 +295,7 @@ function showWebFollowUps() {
 function activityLabel(event) {
   if (event.kind === 'note') return 'Private note';
   if (event.kind === 'update') return 'Project updated';
-  const who = event.kind === 'received' ? 'Client replied' : 'You replied';
+  const who = event.kind === 'received' ? responseLabel(event) : 'Your reply logged';
   return who + ' · ' + event.channel;
 }
 function selectedProjects() {
@@ -637,12 +643,12 @@ function webHistory(m) {
     ${events
       .map(
         (e) => `<article data-kind="${esc(e.kind)}">
-      <div class="sd-between"><strong>${esc(activityLabel(e))}</strong><time>${webDate(e.at)}</time></div>
+      <div class="sd-between"><strong>${esc(activityLabel(e))}</strong>${messageTime(e.at, true)}</div>
       ${e.choice ? `<span class="sd-badge" data-stage="response">${esc(e.choice)}</span>` : ''}
       <p>${esc(e.text)}</p></article>`,
       )
       .join('')}
-    <article><div class="sd-between"><strong>Enquiry received · ${esc(projectSource(m))}</strong><time>${webDate(m.created)}</time></div>
+    <article><div class="sd-between"><strong>${enquiryActivity(m)} · ${esc(projectSource(m))}</strong>${messageTime(m.created, true)}</div>
       <p>${esc(m.brief)}</p></article>
   </div>`;
 }
@@ -650,7 +656,7 @@ function openWebMessage(id, preferred) {
   const m = webRecord(id);
   if (!m) return toast('Refresh to see the latest enquiries.');
   const t = m.tracking || {};
-  const incoming = t.events?.findLast((e) => e.kind === 'received');
+  const incoming = lastEnquiryReply(m);
   const archived = m.status === 'archived';
   const tabs = [
     ...(activeProject(m) ? [['reply', 'Reply', webComposer]] : []),
@@ -673,7 +679,7 @@ function openWebMessage(id, preferred) {
   openModal(
     'compact sd-dialog',
     `${closeButton()}
-    <div class="sd-kicker">${esc(m.reference)} · ${esc(projectSource(m))} · ${webDate(m.created)}</div>
+    <div class="sd-kicker">${esc(m.reference)} · ${esc(projectSource(m))} · ${esc(zoneLabel(board.config.studio.timeZone))}</div>
     <h2 id="modal-title">${esc(m.name)}</h2>
     <div class="sd-tags"><span class="sd-badge" data-stage="${stage}">${projectStages[stage]}</span>${t.quote ? `<span>${esc(webMoney(t.quote, t.currency))}</span>` : ''}
       ${scheduledProject(m) ? `<span>${icon('calendar', 14)} Follow up ${webShortDay(t.followUp)}</span>` : ''}</div>
@@ -681,8 +687,9 @@ function openWebMessage(id, preferred) {
       <strong>${esc([projectLabel(m.type), m.business].filter(Boolean).join(' · '))}</strong>
       <span>${esc(m.timing)} · ${esc(m.phone)}</span>
       <p>${esc(m.brief)}</p>
+      ${messageStamp(enquiryLabel(m), m.created, true)}
     </div>
-    ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p></div>` : ''}
+    ${incoming && t.pending && activeProject(m) ? `<div class="sd-summary sd-incoming"><strong>${esc(incoming.choice || 'New reply')} · ${esc(incoming.channel)}</strong><p>${esc(incoming.text)}</p>${messageStamp(responseLabel(incoming), incoming.at, true)}</div>` : ''}
     ${webProjects().some(p => p.id === id) ? `<button type="button" class="sd-button sd-light sp-open" data-act="sp-open" data-id="${esc(id)}">${icon('folder',17)} Open project ${icon('right',16)}</button>` : ''}
     <div class="sd-tabs" role="group" aria-label="Enquiry actions">${tabs.map(([key, title]) => `<button type="button" aria-controls="sd-pane-${key}" data-sd-tab="${key}" ${pressed(initial === key)}>${title}</button>`).join('')}</div>
     ${tabs.map(([key, title, draw]) => `<div id="sd-pane-${key}" data-sd-pane="${key}" ${initial === key ? '' : 'hidden'}>${draw(m)}</div>`).join('')}

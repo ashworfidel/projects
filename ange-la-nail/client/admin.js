@@ -292,7 +292,7 @@ function openVisit(id) {
       ${a.occasion || a.reason ? `<div><dt>Preferences</dt><dd>${esc([a.reason, a.occasion].filter(Boolean).join(' · '))}</dd></div>` : ''}
       ${a.requestId ? `<div><dt>Quote</dt><dd><button class="link" type="button" data-act="request-detail" data-id="${a.requestId}">View request ${icon('next', 15)}</button></dd></div>` : ''}
       ${a.reward ? `<div><dt>Reward</dt><dd>${a.reward.percent}% off · originally ${price(a.reward.original, a.currency)}</dd></div>` : ''}
-      <div><dt>Client request</dt><dd>${esc(a.notes || 'None')}</dd></div>
+      <div><dt>Client request</dt><dd>${esc(a.notes || 'None')}${a.notes ? `<small>Received ${messageTime(a.created, true, a.zone)} · ${esc(zoneLabel(a.zone))}</small>` : ''}</dd></div>
     </dl>
     ${a.status === 'completed' ? paymentBox(a) : ''}
     <form id="private-notes" class="stack">

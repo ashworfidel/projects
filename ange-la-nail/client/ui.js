@@ -117,6 +117,17 @@ const dayLabel = (day, options = { weekday: 'short', month: 'short', day: 'numer
   new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
 const visitKind = (kind) => (kind === 'home' ? 'At home' : 'In studio');
 const zoneLabel = (zone) => (zone === 'UTC' ? 'UTC' : zone.split('/').at(-1).replaceAll('_', ' ') + ' time');
+function messageTime(stamp, detailed = false, zone = site.studio.timeZone) {
+  const moment = messageMoment(stamp, zone);
+  if (!moment) return 'Time unavailable';
+  const { iso, date, time, precise } = moment;
+  const title = date + ' at ' + precise + ' · ' + zoneLabel(zone);
+  const display = (detailed ? precise : time).replace(' ', '\u00a0');
+  return `<time class="message-time" datetime="${iso}" title="${esc(title)}">${date} at&nbsp;${display}</time>`;
+}
+function messageStamp(label, stamp, detailed = false) {
+  return `<span class="message-stamp">${icon('time', 14)}<span>${esc(label)} ${messageTime(stamp, detailed)}</span></span>`;
+}
 const selected = (a, b) => (a === b ? 'selected' : '');
 const pressed = (is) => `aria-pressed="${!!is}"`;
 const options = (items, current) =>
