@@ -18,7 +18,14 @@ import { makeVisit } from '../shared/actions.mjs';
 const token = () => randomBytes(16).toString('hex');
 const now = Date.parse('2027-01-04T05:00:00Z');
 const host = 'salon.example';
-const config = { STUDIO_MFA_KEY: token() + token(), VERCEL: '1', PUBLIC_ORIGIN: 'https://' + host };
+const backup = 'backup.salon.example';
+const config = {
+  STUDIO_MFA_KEY: token() + token(),
+  VERCEL: '1',
+  VERCEL_ENV: 'production',
+  PUBLIC_ORIGIN: 'https://' + host,
+  PUBLIC_BACKUP_ORIGIN: 'https://' + backup,
+};
 const input = {
   name: 'Test visitor',
   kind: 'studio',
@@ -93,6 +100,9 @@ test('Serverless settings select TLS for hosted databases and scope preview orig
   assert.equal(poolOptions('postgres://test:password@example.test:6543/postgres').max, 1);
   const hosts = publicHosts({ ...config, VERCEL_ENV: 'preview', VERCEL_URL: 'build.example' });
   assert.deepEqual([...hosts.keys()], ['build.example']);
+  assert.deepEqual([...publicHosts(config).keys()], [host, backup]);
+  assert.throws(() => publicHosts({ ...config, PUBLIC_BACKUP_ORIGIN: 'https://*.example' }), /Invalid/);
+  assert.throws(() => publicHosts({ ...config, PUBLIC_BACKUP_ORIGIN: 'https://backup.example/path' }), /Invalid/);
 });
 
 test('Two independent Vercel handlers share real PostgreSQL state', async (t) => {
@@ -157,6 +167,18 @@ test('Two independent Vercel handlers share real PostgreSQL state', async (t) =>
   });
   a = await instance(first);
   b = await instance(second);
+  await t.test('The backup serves the same salon directly, with its own origin checks and owner login', async () => {
+    const headers = { Host: backup, Origin: 'https://' + backup };
+    const page = await b.call('/', undefined, '', headers);
+    assert.equal(page.status, 200);
+    assert.ok(page.data.includes('Hosted studio'));
+    assert.ok(page.data.includes('https://' + backup + '/'));
+    const menu = await a.call('/api/site');
+    assert.deepEqual((await b.call('/api/site', undefined, '', headers)).data, menu.data);
+    assert.equal((await b.call('/api/admin/dashboard', undefined, '', headers)).status, 401);
+    assert.equal((await b.call('/api/admin/website', {}, '', { Host: backup })).status, 403);
+    assert.equal((await b.call('/api/admin/website', {}, '', headers)).status, 401);
+  });
   let owner;
   await t.test('Routes, uploads and sign-in work across separate instances', async () => {
     for (const route of ['/', '/admin', '/look/pearl', '/api/studio?_studio=%2Flook%2Fpearl']) {

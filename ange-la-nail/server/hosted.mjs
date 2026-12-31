@@ -32,6 +32,8 @@ export function publicHosts(env) {
     allow(env.PUBLIC_ORIGIN);
     allow(env.VERCEL_PROJECT_PRODUCTION_URL);
   }
+  // Serve the backup directly so visitors never need a second DNS lookup on the main name.
+  if (env.VERCEL_ENV === 'production') allow(env.PUBLIC_BACKUP_ORIGIN);
   allow(env.VERCEL_URL);
   allow(env.VERCEL_BRANCH_URL);
   return hosts;

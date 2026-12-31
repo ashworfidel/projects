@@ -6,6 +6,8 @@ One person can run the website, designer, prices, requests, calendar, rewards, r
 
 The [salon](https://ange-la-nail.vercel.app/), [owner dashboard](https://ange-la-nail.vercel.app/admin), [Steward’s form](https://ange-la-nail.vercel.app/steward) and [Steward dashboard](https://ange-la-nail.vercel.app/admin?tab=web) run from the `ange-la-nail/` folder of `ashworfidel/projects`. Run studio commands inside that folder. See the [hosting checklist](HOSTING.md).
 
+If the salon address fails to load on a client’s connection, share the [backup address](https://angelanailstudio.vercel.app/). It opens the same salon and appointment calendar directly. Each address has its own browser sign-in. Use the original private link for an existing booking or review. When both addresses fail on mobile data, compare with Wi-Fi.
+
 Online and Mac data are separate. Enter your public contacts on the **online dashboard**. Salon details belong in [Settings](https://ange-la-nail.vercel.app/admin?tab=settings). Steward’s WhatsApp number, public email and Facebook page belong in [Steward’s contact icons](https://ange-la-nail.vercel.app/admin?tab=web&view=contacts). Each icon appears only after you save the corresponding detail. A configured phone number is public through its link.
 
 ## Quick links on this Mac
